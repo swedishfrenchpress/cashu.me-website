@@ -9,7 +9,7 @@ export function Footer() {
     <footer className="relative border-t border-border/60">
       <CloudField section={SECTION_CLOUDS.footer} />
       <div className="container-page relative z-10 flex flex-col px-6 pt-[var(--section-y-tight)] pb-10 lg:px-10">
-        {/* Utility columns. md collapse: multi-item grids (bento, this) break at md;
+        {/* Utility columns. md collapse: multi-item grids (this one) break at md;
             two-panel text+media sections break at lg. */}
         <div className="grid grid-cols-1 gap-10 md:grid-cols-3 md:gap-8 lg:gap-12">
           {siteConfig.footer.columns.map((col) => (

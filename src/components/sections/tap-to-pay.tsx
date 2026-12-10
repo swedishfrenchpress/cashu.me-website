@@ -67,7 +67,12 @@ export function TapToPay() {
               ? { duration: 0 }
               : { duration: REVEAL_DURATION_LG, ease: easeOutCubic }
           }
-          className="motion-reveal relative w-fit"
+          // The width is set here, not left to the video. Shrink-wrapping it
+          // (`w-fit`) sized the box from the video's intrinsic width, which is
+          // 300px until a source loads and 406px after; the source is
+          // deferred until the clip scrolls in, so the box grew by a third in
+          // view and pushed everything below it down 174px.
+          className="motion-reveal relative w-full max-w-[380px] sm:max-w-[400px]"
         >
           <div
             aria-hidden
@@ -103,7 +108,7 @@ export function TapToPay() {
             muted
             playsInline
             aria-hidden="true"
-            className="relative h-auto w-full max-w-[380px] rounded-[2rem] border border-foreground/15 drop-shadow-2xl sm:max-w-[400px]"
+            className="relative h-auto w-full rounded-[2rem] border border-foreground/15 drop-shadow-2xl"
           />
         </m.div>
 

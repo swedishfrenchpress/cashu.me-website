@@ -11,8 +11,8 @@ interface FeatureLayout {
   imageAlignClass: string;
 }
 
-// lg collapse: two-panel text+media sections (this, tap-to-pay) break at lg;
-// multi-item grids (bento, footer) break at md.
+// lg collapse: two-panel text+media sections (this, moves-like-text) break at
+// lg; multi-item grids (the footer) break at md.
 const LAYOUTS: FeatureLayout[] = [
   {
     textClass: "lg:col-span-5 lg:col-start-1",

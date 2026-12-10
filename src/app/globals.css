@@ -15,6 +15,25 @@
   animation: cashu-loading 1.4s ease-in-out infinite;
 }
 
+/* The dwell line on an auto-advancing list item: a hairline that fills left to
+   right over --dwell. Its `animationend` is what advances the list, so the
+   line and the timing can never disagree. Transform only. Never render it
+   under reduced motion: the killswitch at the bottom of this file would end
+   it instantly, and the list would spin. */
+@keyframes dwell {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@utility animate-dwell {
+  animation: dwell var(--dwell, 6s) linear forwards;
+  transform-origin: left center;
+}
+
 /* Keep server-rendered reveal content readable even before the deferred
    Motion features attach, or when the preference changes during a reveal. */
 @utility motion-reveal {

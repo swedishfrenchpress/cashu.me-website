@@ -8,17 +8,17 @@ import {
   easeOutCubic,
   REVEAL_DURATION_LG,
   REVEAL_DURATION_MD,
-  REVEAL_SHARP,
   REVEAL_STAGGER,
 } from "@/lib/animation";
 import { siteConfig } from "@/lib/config";
+import { useBlurReveal } from "@/lib/use-blur-reveal";
 import { m } from "framer-motion";
 
 /**
  * The section straight after the hero. The hero closes on "not in an
  * account"; this is what that means. A centred statement, one paragraph, and
- * the mint-versus-custodian diagram, which used to be a card in the bento grid
- * and is the page's argument, so it gets the width of the page instead.
+ * the mint-versus-custodian diagram, which used to be a card in a grid and is
+ * the page's argument, so it gets the width of the page instead.
  *
  * Centred on purpose: it continues the hero's centred closing line, and the
  * section after it is a left-text, right-media pair, so the two never read as
@@ -26,18 +26,9 @@ import { m } from "framer-motion";
  */
 export function NoAccount() {
   const reduceMotion = useReducedMotion();
+  const reveal = useBlurReveal();
   const { title, description } = siteConfig.noAccount;
   const [statement, counterpart] = title;
-
-  // The shared blur reveal, staggered down the column.
-  const reveal = (step: number, duration: number) => ({
-    initial: reduceMotion ? false : { opacity: 0, y: 16, filter: "blur(8px)" },
-    whileInView: { opacity: 1, y: 0, ...REVEAL_SHARP },
-    viewport: { once: true, margin: "-100px" },
-    transition: reduceMotion
-      ? { duration: 0 }
-      : { duration, ease: easeOutCubic, delay: REVEAL_STAGGER * step },
-  });
 
   return (
     <Section

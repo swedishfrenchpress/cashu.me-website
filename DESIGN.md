@@ -105,11 +105,6 @@ components:
     textColor: "{colors.ink}"
     rounded: "{rounded.md}"
     padding: "12px 24px"
-  bento-card:
-    backgroundColor: "{colors.sky-mid}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.md}"
-    padding: "32px 32px 0"
   chip:
     backgroundColor: "{colors.sky-mid}"
     textColor: "{colors.ink}"
@@ -128,14 +123,14 @@ cashu.me is a specimen page for a piece of digital cash. Type is the artifact. T
 
 The surface is a single continuous daylight sky: a near-flat blue gradient (`sky-top` → `sky-bottom`, deeper at the top of the page, palest behind the FAQ/footer) with a small library of photographic cloud cutouts instanced at small sizes as ambient decoration. Interactive surfaces — buttons, the nav, a handful of named illustration and card elements — carry a soft frosted-glass material: translucent, blurred, hairline-bordered. Everything else stays flat: type on sky, hairline rules, no ambient shadows. The specimen posture holds throughout: ink on sky, glass reserved for things you touch.
 
-The aesthetic is editorial and committed, not enterprise. Restraint is the voice: generous whitespace, oversize display, mono labels for structural chrome. The single chromatic note is a soft lilac reserved for emphasis. The page rejects the dominant crypto-site reflexes: no neon-on-black, no chart-heavy dashboards, no consumer-fintech pastels, no bank navy-and-gold. Its one material departure from a flat, glassmorphism-free web is the frosted-glass recipe below, which is scoped to four named surfaces, not applied ambiently.
+The aesthetic is editorial and committed, not enterprise. Restraint is the voice: generous whitespace, oversize display, mono labels for structural chrome. The single chromatic note is a soft lilac reserved for emphasis. The page rejects the dominant crypto-site reflexes: no neon-on-black, no chart-heavy dashboards, no consumer-fintech pastels, no bank navy-and-gold. Its one material departure from a flat, glassmorphism-free web is the frosted-glass recipe below, which is scoped to three named surfaces, not applied ambiently.
 
 **Key Characteristics:**
 
 - Editorial scale (hero headline up to 6.25rem, held to one line so the first screen also carries the lead and the install badges), tight tracking (`-0.035em` in mixed case), short leading (1 on every Display tier).
 - One continuous daylight-sky surface page-wide; clouds are photographic cutouts, small, ambient, never the subject.
 - Lilac accent used sparingly: CTA hover, link underlines, `::selection`. Never large fields.
-- One shared frosted-glass recipe (§5 Buttons), reused verbatim on buttons, the nav bar, custody-comparison's checkpoint/chips, and the bento cards — four named surfaces, one recipe, not four inventions.
+- One shared frosted-glass recipe (§5 Buttons), reused verbatim on buttons, the nav bar, and custody-comparison's checkpoint/chips — three named surfaces, one recipe, not three inventions.
 - Native `<details>` accordion, native `<a>` rectangular buttons. No bespoke widgets where the platform suffices.
 - Phone placeholders maintain device proportions (9:19.5); no skeuomorphic chrome.
 
@@ -187,7 +182,7 @@ A single sky surface anchored by ink type and one chromatic accent. The palette 
 
 - **Display 1** (Manrope 500, `clamp(3.5rem, 10vw, 10.5rem)`, line-height 1, tracking -0.035em): The largest statement tier. Currently unused: the hero headline stepped down to Display 2 when the hero became a scroll stage (see Hero Stage, §5). The utility stays defined; if it is used again it stays mixed-case at this tracking, one per page.
 - **Display 2** (Manrope 500, `clamp(2.5rem, 6.2vw, 6.25rem)`, line-height 1, tracking -0.035em): Section headings ("What's different.", "Who holds the bitcoin."), and the hero `<h1>`. The hero runs it uppercase with loosened tracking (`-0.015em`) and one extra cap, `min(6.2vw, 11svh)`, so a short viewport can't let the headline push the lead and the install badges off the first screen. Both are one-off overrides at that call site, not changes to the shared tier.
-- **Display 3** (Manrope 500, `clamp(1.75rem, 3vw, 3rem)`, line-height 1, tracking -0.03em): Sub-section / smaller display moments, including bento card titles.
+- **Display 3** (Manrope 500, `clamp(1.75rem, 3vw, 3rem)`, line-height 1, tracking -0.03em): Sub-section / smaller display moments, including the hero's closing line and the titles in the Moves Like Text list.
 - **Lead** (Geist Sans 400, `clamp(1.25rem, 1.3vw + 0.7rem, 1.625rem)`, line-height 1.5, tracking -0.008em): Standalone introductory paragraphs after a Display heading. Capped at 48-55ch.
 - **Subhead** (Manrope 500, `clamp(1.125rem, 1.4vw + 0.5rem, 1.5rem)`, line-height 1.3, tracking -0.015em): The one display-face step below Display 3 — section sub-headings that need Manrope's voice at body-adjacent scale.
 - **Body** (Geist Sans 400, 1.0625rem, line-height 1.6): Pillar / column / accordion prose. Capped at 65ch. Shipped as `type-body-lg`.
@@ -214,7 +209,7 @@ Two elevation languages coexist deliberately: flat-by-default for structural sur
 
 **Flat surfaces**: sections, prose, hairline rules — no shadow, no blur. Depth comes from surface inversion (dark vs light section, where used) and 1px hairline rules, never from ambient shadow.
 
-**Glass surfaces**: buttons, the nav bar, custody-comparison's checkpoint band and chips, and the bento cards. See §5 Buttons for the exact recipe. This is the one sanctioned elevation exception beyond physical-object mockups.
+**Glass surfaces**: buttons, the nav bar, and custody-comparison's checkpoint band and chips. See §5 Buttons for the exact recipe. This is the one sanctioned elevation exception beyond physical-object mockups.
 
 **Physical-object surfaces**: the hero photograph (a hand holding the phone) carries a deep ambient shadow because it depicts a physical object, not a UI surface. Used at most once per section.
 
@@ -237,7 +232,6 @@ Touch target: 44px minimum height on every button (`h-11`); the App Store / APK 
 This is the site's one shared glass recipe — reused verbatim, not reinvented per surface, by:
 - The header nav bar (see Navigation) — the one surface that extends it, with a full-pill radius and a navbar-only `--glass-sheen` highlight.
 - Custody-comparison's checkpoint band and chips (see Chips).
-- The two bento cards (see Cards / Containers).
 
 ### Chips
 
@@ -245,7 +239,7 @@ Tag chips are cosmetic enumerations, never state-bearing. The custody-comparison
 
 ### Cards / Containers
 
-The system otherwise avoids cards: section bodies are not cards, pillar items are not cards, they're vertical compositions separated by 1px hairline rules. The one card-like container the system does use is the bento grid's two cards (`bento.tsx`; the custody comparison that was once a third card is now its own section, see No Account below), which carry the same frosted-glass recipe as buttons/nav/chips (`rounded-lg`, `border-glass-border`, `bg-background/55`, `backdrop-blur-lg`, `shadow-[var(--glass-shadow)]`). Any new card-like container beyond the bento grid must be flat, hairline-bordered, and never nested — the glass treatment does not extend past this one named exception.
+The system avoids cards: section bodies are not cards, pillar items are not cards, they're vertical compositions separated by 1px hairline rules. There is no card container on the page. The bento grid that once held three frosted-glass cards is gone: its custody comparison became the No Account section and its two screenshot cards became the Moves Like Text list (both below). Any card-like container added later must be flat, hairline-bordered, and never nested; the glass recipe does not extend to containers.
 
 ### Inputs
 
@@ -276,6 +270,12 @@ The track pulls itself up by `--header-height`, which the header is pinned to, s
 
 The section straight after the hero (`no-account.tsx`). The hero closes on "not in an account"; this says what that means. A centred column: a Display 2 statement in the hero's two-tone device (statement in foreground, counterpart at 45%, each half its own block so neither wraps into the other; currently "Account wallets see everything. / A mint signs blind."), one Lead paragraph capped at 52ch, then the custody-comparison diagram. The section is flat: no card, no border. The diagram is the page's argument, so it has the page's width to itself and is zoomed to 1.2x from `lg` up (it was drawn at card size, 640px). It is centred on purpose: it continues the hero's centred closing line, and the section after it is a left-text, right-media pair, so the same layout never appears twice in a row. The second sentence of its paragraph makes the same claim as the privacy FAQ in the same words; keep the two in step.
 
+### Moves Like Text
+
+The section after tap to pay (`moves-like-text.tsx`): the other ways ecash moves. A left-aligned Display 2 statement in the two-tone device (currently "Ecash is just text. / Paste it anywhere."), then a two-column body: the ways as a list on the left, each a Display 3 title over a Body paragraph between hairline rules, and the matching screen on the right (a whole phone screen, or a bottom sheet at its own size), cross-fading on opacity and a small rise.
+
+The list tours itself. The active way's top rule fills left to right over six seconds (`animate-dwell`, transform only) and the end of that fill is what advances the list, so the line and the timing cannot disagree. The tour runs only while the section is on screen, pauses while the pointer or keyboard focus is on the list, and stops for good the first time someone picks a way; from then on the active rule is simply solid. Under reduced motion it never starts. Both paragraphs stay visible at all times and only emphasis moves (an unselected title drops to 50%, its paragraph to the muted token and never lower, because it is still content to read), so nothing changes height and nothing below shifts. Each way is a real `<button aria-pressed>`.
+
 ### Browser Chrome (signature component)
 
 The wallet ships natively on iOS and Android, and also runs in any modern browser without install. The signature visual is a stylized desktop-browser chrome (`<BrowserChrome>`): three small dot controls on the left, a transparent URL bar reading `cashu.me`, and a hairline-bordered content area below. It represents the browser path honestly: the path that needs no app-store install, the path most visitors discovering the page from a desktop link will take first. Scoped to the wallet-showcase section; the hero is permitted to use platform-store badges for native install.
@@ -297,7 +297,7 @@ Native `<details>` / `<summary>`. Each item is separated by a 1px top hairline. 
 ### Do
 
 - **Do** keep Cashu Lilac at ≤5% of any screen. Its rarity is the point.
-- **Do** keep the frosted-glass recipe to its four named surfaces (buttons, nav pill, custody-comparison chips, bento cards) — one recipe, reused verbatim, not reinvented per component. The lone sanctioned extension is the nav pill: fully-round plus a navbar-only `--glass-sheen` highlight (see §5 Navigation). The other three surfaces stay plain.
+- **Do** keep the frosted-glass recipe to its three named surfaces (buttons, nav pill, custody-comparison chips) — one recipe, reused verbatim, not reinvented per component. The lone sanctioned extension is the nav pill: fully-round plus a navbar-only `--glass-sheen` highlight (see §5 Navigation). The other two surfaces stay plain.
 - **Do** use native `<details>` for accordions, `<a>` for buttons, `<section data-theme>` for theme scope. Lean on the platform.
 - **Do** cap body lines at 65ch using `max-w-[65ch]`. Cap lead lines at 48–55ch.
 - **Do** use `text-wrap: balance` on headings and `text-wrap: pretty` on prose.
@@ -309,8 +309,8 @@ Native `<details>` / `<summary>`. Each item is separated by a 1px top hairline. 
 - **Don't** use neon-on-black crypto colors. No electric green/blue/orange neon, no 3D rendered logos, no futurist UI.
 - **Don't** use consumer-fintech pastels, friendly mascots, or gradient illustrations à la Cash App / Venmo / Revolut. The single page-wide sky gradient and its photographic cloud cutouts are the one sanctioned pastel-field exception — no additional pastel fields, no illustrated/cartoon clouds, no further gradients.
 - **Don't** lean on bank navy + gold institutional gravitas. Wrong register entirely.
-- **Don't** use Web3 / DeFi maximalism: rainbow accents, dashboard-heavy charts, chart-driven hero treatments, or glass used decoratively/everywhere. The one shared frosted-glass recipe on its four named surfaces is the scoped exception, not license for ambient glass.
-- **Don't** use card grids with icon + heading + subtitle templates. Sections are typographic compositions, not cards; the bento grid is the one named exception.
+- **Don't** use Web3 / DeFi maximalism: rainbow accents, dashboard-heavy charts, chart-driven hero treatments, or glass used decoratively/everywhere. The one shared frosted-glass recipe on its three named surfaces is the scoped exception, not license for ambient glass.
+- **Don't** use card grids with icon + heading + subtitle templates. Sections are typographic compositions, not cards, with no exception: the bento grid that used to be one has been retired.
 - **Don't** use em dashes (`—` or `--`) in user-facing copy. Use commas, colons, semicolons, periods, or parentheses.
 - **Don't** use `background-clip: text` gradient text or border-left side stripes.
 - **Don't** use display fonts other than Manrope. No Switzer, no Satoshi, no Inter for display. Geist Sans is the body face; it does not appear on display or label runs. Azeret Mono is permitted only on labels and button labels, never on display or body.

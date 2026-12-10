@@ -5,9 +5,9 @@ import { Footer } from "@/components/sections/footer";
 import { siteConfig } from "@/lib/config";
 
 import { FeatureHighlight } from "@/components/sections/feature-highlight";
+import { MovesLikeText } from "@/components/sections/moves-like-text";
 import { NoAccount } from "@/components/sections/no-account";
 import { TapToPay } from "@/components/sections/tap-to-pay";
-import { BentoGrid } from "@/components/sections/bento";
 
 export default function Home() {
   return (
@@ -23,13 +23,13 @@ export default function Home() {
           className="pt-[var(--section-y-wide)] pb-0"
         />
         <TapToPay />
+        <MovesLikeText />
         <FeatureHighlight
           id="feature-2"
           feature={siteConfig.featureHighlight[1]}
           layoutIndex={1}
-          className="pt-0 pb-0"
+          className="pt-0 pb-[var(--section-y-tight)]"
         />
-        <BentoGrid />
         <FAQ />
       </main>
       <Footer />

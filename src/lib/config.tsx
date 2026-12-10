@@ -1,14 +1,17 @@
 import type { ReactNode } from "react";
 
-// `id` picks the card's media treatment in bento.tsx. Each card carries a
-// theme-swapped screenshot pair.
-type BentoItem = {
-  id: "imessage-chat" | "lightning-address";
+// One way ecash moves, with the screen that shows it. `media` picks how
+// moves-like-text.tsx frames that screen: a whole phone screen, or a bottom
+// sheet shown at its own size.
+export type Way = {
+  id: string;
   title: string;
   content: string;
-  fullWidth: boolean;
+  media: "screen" | "sheet";
   imageSrc: string;
-  imageSrcDark?: string;
+  imageSrcDark: string;
+  imageWidth: number;
+  imageHeight: number;
   imageAlt: string;
 };
 
@@ -89,29 +92,41 @@ export const siteConfig = {
       "Hold your phone near the receiver. The ecash token transfers over NFC in seconds. No card network, no settlement window.",
     videoSrc: "/videos/tap-to-pay.mp4",
   },
-  bento: [
-    {
-      id: "imessage-chat",
-      title: "iMessage, SMS, Bluetooth, your group chat.",
-      content:
-        "Ecash is just text. Anywhere you can paste a string (a chat, an SMS, a Bluetooth share), you can send money. No app to install on their end.",
-      imageSrc: "/images/screen-imessage-light.png",
-      imageSrcDark: "/images/screen-imessage-dark.png",
-      imageAlt:
-        "iMessage thread: a long Cashu token pasted in reply to 'dinner last night was $38 each'",
-      fullWidth: false,
-    },
-    {
-      id: "lightning-address",
-      title: "Bitcoin address, BOLT12, Lightning address.",
-      content:
-        "Hand out a Bitcoin address, a BOLT12 offer, or a Lightning address. Sats arrive while you're offline.",
-      imageSrc: "/images/screen-lightning-address-light.png",
-      imageSrcDark: "/images/screen-lightning-address-dark.png",
-      imageAlt: "Bottom sheet showing a Lightning Address QR code with Copy and Share actions",
-      fullWidth: false,
-    },
-  ] as BentoItem[],
+  // The section after tap to pay: the other ways ecash moves. `title` is the
+  // two-tone device again, statement then consequence. Its first half used to
+  // open the first way's paragraph; it leads the section now, so it is said
+  // once.
+  movesLikeText: {
+    title: ["Ecash is just text.", "Paste it anywhere."],
+    ways: [
+      {
+        id: "message",
+        title: "iMessage, SMS, Bluetooth, your group chat.",
+        content:
+          "Anywhere you can paste a string (a chat, an SMS, a Bluetooth share), you can send money. No app to install on their end.",
+        media: "screen",
+        imageSrc: "/images/screen-imessage-light.png",
+        imageSrcDark: "/images/screen-imessage-dark.png",
+        imageWidth: 585,
+        imageHeight: 1266,
+        imageAlt:
+          "iMessage thread: a long Cashu token pasted in reply to 'dinner last night was $38 each'",
+      },
+      {
+        id: "address",
+        title: "Bitcoin address, BOLT12, Lightning address.",
+        content:
+          "Hand out a Bitcoin address, a BOLT12 offer, or a Lightning address. Sats arrive while you're offline.",
+        media: "sheet",
+        imageSrc: "/images/screen-lightning-address-light.png",
+        imageSrcDark: "/images/screen-lightning-address-dark.png",
+        imageWidth: 585,
+        imageHeight: 686,
+        imageAlt:
+          "Bottom sheet showing a Lightning Address QR code with Copy and Share actions",
+      },
+    ] as Way[],
+  },
   faqs: [
     {
       question: "How private is this?",

@@ -3,6 +3,7 @@
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 
 import { CloudField } from "@/components/sky/cloud-field";
+import { Haze } from "@/components/sky/haze";
 import { AppStoreBadge } from "@/components/ui/app-store-badge";
 import { BrowserBadge } from "@/components/ui/browser-badge";
 import { GooglePlayBadge } from "@/components/ui/google-play-badge";
@@ -256,22 +257,11 @@ export function Hero() {
       >
         <CloudField section={SECTION_CLOUDS.hero} />
 
-        {/* Sun-through-cloud haze that lifts the hand off the sky. Drawn as a
-            radial gradient, not a blurred disc: a large blur filter is re-run
-            by the compositor on every frame anything in the stage moves, and
-            a gradient that falls off the same way costs nothing extra. Stops
-            follow a 32svh disc under a wide blur. It is exactly as tall as
-            the frame, so it reaches zero at the frame's edge: any wider and
-            the frame's clip would cut it, leaving a faint line across the
-            night sky where the stage hands over to the next section. */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute left-1/2 top-1/2 z-0 size-[100svh] -translate-x-1/2 -translate-y-1/2 [--haze:1] dark:[--haze:0.22]"
-          style={{
-            backgroundImage:
-              "radial-gradient(closest-side, rgb(255 255 255 / calc(var(--haze) * 0.4)) 0%, rgb(255 255 255 / calc(var(--haze) * 0.36)) 35%, rgb(255 255 255 / calc(var(--haze) * 0.22)) 55%, rgb(255 255 255 / calc(var(--haze) * 0.1)) 72%, rgb(255 255 255 / calc(var(--haze) * 0.025)) 88%, transparent 100%)",
-          }}
-        />
+        {/* Lifts the hand off the sky. Exactly as tall as the frame, so it
+            reaches zero at the frame's edge: any wider and the frame's clip
+            would cut it, leaving a faint line across the night sky where the
+            stage hands over to the next section. */}
+        <Haze className="left-1/2 top-1/2 z-0 size-[100svh] -translate-x-1/2 -translate-y-1/2" />
 
         <HeroTokenRows progress={progress} />
 
