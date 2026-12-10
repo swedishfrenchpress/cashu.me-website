@@ -1,5 +1,21 @@
 import type { ReactNode } from "react";
 
+// A text-and-media section's content. `title` is one line, or the two-tone
+// pair (statement, then consequence). The media is a theme-swapped still, or
+// a theme-swapped clip with its posters.
+export type Feature = {
+  title: string | [string, string];
+  description: string;
+} & (
+  | { imageSrc: string; imageSrcDark?: string }
+  | {
+      videoSrc: string;
+      videoSrcDark?: string;
+      posterSrc?: string;
+      posterSrcDark?: string;
+    }
+);
+
 // One way ecash moves, with the screen that shows it. `media` picks how
 // moves-like-text.tsx frames that screen: a whole phone screen, or a bottom
 // sheet shown at its own size.
@@ -66,26 +82,40 @@ export const siteConfig = {
     "open source",
   ],
   links,
-  featureHighlight: [
-    {
-      title: "Bearer ecash, in your pocket.",
-      description:
-        "Your ecash lives on your device. No account, no login, no balance tied to your name. The mint holds the underlying bitcoin, same as any custodian, but you hold ecash that redeems to any Lightning address, any time, no permission needed.",
-      imageSrc: "/images/screen-receive-ecash-light-v2.png",
-      imageSrcDark: "/images/screen-receive-ecash-dark-v2.png",
-      direction: "ltr" as const,
-    },
-    {
-      title: "Lose the phone, keep the cash.",
-      description:
-        "Twelve words back up your whole wallet, the same way Bitcoin does. Restore on any device, any time.",
-      videoSrc: "/videos/restore-light.mp4",
-      videoSrcDark: "/videos/restore-dark.mp4",
-      posterSrc: "/images/restore-light-poster.jpg",
-      posterSrcDark: "/images/restore-dark-poster.jpg",
-      direction: "ltr" as const,
-    },
-  ],
+  // The section that says the uncomfortable part out loud, after the ways
+  // ecash moves. `title` is the two-tone device: the catch, then the exit.
+  // `statement` is one paragraph that lights up as it is read; every sentence
+  // in it is a re-cut of copy the page already carried (the old "bearer ecash"
+  // paragraph and two FAQ answers), so it makes no new claim.
+  honestPart: {
+    title: ["The mint holds the bitcoin.", "You can leave any time."],
+    statement: [
+      "That part is custodial, the same as any custodian.",
+      "What you hold is bearer ecash: it redeems to any Lightning address, any time, no permission needed.",
+      "You can swap to another mint, or send it peer-to-peer.",
+      "If a mint disappears, you lose the ecash minted there. The protocol does not solve this.",
+      "So choose mints with known operators, hold small amounts per mint, and redeem regularly to a Lightning wallet you control.",
+    ],
+  },
+  // Backup, the one text-and-media feature section left on the page.
+  backup: {
+    title: ["Lose the phone.", "Keep the cash."],
+    description:
+      "Twelve words back up your whole wallet, the same way Bitcoin does. Restore on any device, any time.",
+    videoSrc: "/videos/restore-light.mp4",
+    videoSrcDark: "/videos/restore-dark.mp4",
+    posterSrc: "/images/restore-light-poster.jpg",
+    posterSrcDark: "/images/restore-dark-poster.jpg",
+  } as Feature,
+  // The closing section: the install paths again, and what makes starting
+  // cheap. Each `proof` is a sentence that links to where it can be checked.
+  start: {
+    title: ["Three ways in.", "Nothing to sign up for."],
+    proof: [
+      { text: "Open source under MIT.", href: links.repo },
+      { text: "Built on the Cashu NUTs spec.", href: links.spec },
+    ],
+  },
   tapToPay: {
     title: "Tap to pay.",
     description:
@@ -133,16 +163,10 @@ export const siteConfig = {
       answer:
         "The mint signs your ecash blind, without seeing what it's signing, so it can't link your withdrawal to your later spend. Peer-to-peer sends, over iMessage, NFC, or any chat, never touch the mint, leaving no transaction graph to trace. Minting or melting to Lightning does reveal amount and timing.",
     },
-    {
-      question: "What if a mint disappears?",
-      answer:
-        "You lose the ecash minted there. The protocol does not solve this. Mitigate by choosing mints with known operators, holding small amounts per mint, and redeeming regularly to a Lightning wallet you control.",
-    },
-    {
-      question: "How is this different from an account-based (custodial) wallet?",
-      answer:
-        "Account-based wallets hold a balance in a database tied to your identity and can rate-limit, suspend, or geofence you. A Cashu mint also holds bitcoin, but it issues you blinded bearer ecash instead of an account balance. You can swap to another mint, send ecash peer-to-peer, or withdraw to any Lightning address, without permission.",
-    },
+    // Two questions used to sit here: what happens if a mint disappears, and
+    // how this differs from a custodial wallet. Both are answered in the page
+    // itself now (the honest part, and the no-account section), so the FAQ
+    // keeps only what the sections above don't say.
     {
       question: "Can I back it up?",
       answer:

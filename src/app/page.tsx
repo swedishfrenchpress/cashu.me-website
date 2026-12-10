@@ -5,10 +5,15 @@ import { Footer } from "@/components/sections/footer";
 import { siteConfig } from "@/lib/config";
 
 import { FeatureHighlight } from "@/components/sections/feature-highlight";
+import { HonestPart } from "@/components/sections/honest-part";
 import { MovesLikeText } from "@/components/sections/moves-like-text";
 import { NoAccount } from "@/components/sections/no-account";
+import { Start } from "@/components/sections/start";
 import { TapToPay } from "@/components/sections/tap-to-pay";
 
+// The page is a story in four acts: what it is (hero), why it's different
+// (no account, tap to pay, moves like text), why it's safe to try (the honest
+// part, backup), and how to start (FAQ, then the closer).
 export default function Home() {
   return (
     <>
@@ -16,21 +21,17 @@ export default function Home() {
       <main>
         <Hero />
         <NoAccount />
-        <FeatureHighlight
-          id="features"
-          feature={siteConfig.featureHighlight[0]}
-          layoutIndex={0}
-          className="pt-[var(--section-y-wide)] pb-0"
-        />
         <TapToPay />
         <MovesLikeText />
+        <HonestPart />
         <FeatureHighlight
-          id="feature-2"
-          feature={siteConfig.featureHighlight[1]}
+          id="backup"
+          feature={siteConfig.backup}
           layoutIndex={1}
           className="pt-0 pb-[var(--section-y-tight)]"
         />
         <FAQ />
+        <Start />
       </main>
       <Footer />
     </>

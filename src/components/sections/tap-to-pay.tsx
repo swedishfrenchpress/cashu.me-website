@@ -8,6 +8,7 @@ import {
   easeOutQuart,
   REVEAL_DURATION_LG,
   REVEAL_DURATION_MD,
+  REVEAL_SHARP,
   REVEAL_STAGGER,
 } from "@/lib/animation";
 import { siteConfig } from "@/lib/config";
@@ -59,7 +60,7 @@ export function TapToPay() {
           initial={
             reduceMotion ? false : { opacity: 0, y: 24, filter: "blur(8px)" }
           }
-          whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+          whileInView={{ opacity: 1, y: 0, ...REVEAL_SHARP }}
           viewport={{ once: true, margin: "-100px" }}
           onViewportEnter={() => setVideoInView(true)}
           transition={
@@ -74,12 +75,17 @@ export function TapToPay() {
           // view and pushed everything below it down 174px.
           className="motion-reveal relative w-full max-w-[380px] sm:max-w-[400px]"
         >
+          {/* A faint lilac glow behind the clip, drawn as a radial gradient
+              rather than a 150px-blurred disc, which the compositor re-ran on
+              every frame the clip's rings moved. Kept inside the viewport. */}
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-0 flex items-center justify-center"
-          >
-            <div className="size-[520px] rounded-full bg-primary/[0.08] blur-[150px]" />
-          </div>
+            className="pointer-events-none absolute left-1/2 top-1/2 size-[min(640px,100vw)] -translate-x-1/2 -translate-y-1/2"
+            style={{
+              backgroundImage:
+                "radial-gradient(closest-side, color-mix(in oklab, var(--primary) 8%, transparent) 0%, color-mix(in oklab, var(--primary) 5%, transparent) 50%, transparent 100%)",
+            }}
+          />
           {!reduceMotion && inView && pageVisible && (
             <div aria-hidden className="pointer-events-none absolute inset-0">
               {[0, 1].map((i) => (
@@ -116,7 +122,7 @@ export function TapToPay() {
           initial={
             reduceMotion ? false : { opacity: 0, y: 16, filter: "blur(8px)" }
           }
-          whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+          whileInView={{ opacity: 1, y: 0, ...REVEAL_SHARP }}
           viewport={{ once: true, margin: "-100px" }}
           transition={
             reduceMotion
@@ -136,7 +142,7 @@ export function TapToPay() {
           initial={
             reduceMotion ? false : { opacity: 0, y: 16, filter: "blur(8px)" }
           }
-          whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+          whileInView={{ opacity: 1, y: 0, ...REVEAL_SHARP }}
           viewport={{ once: true, margin: "-100px" }}
           transition={
             reduceMotion

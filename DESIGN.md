@@ -276,6 +276,20 @@ The section after tap to pay (`moves-like-text.tsx`): the other ways ecash moves
 
 The list tours itself. The active way's top rule fills left to right over six seconds (`animate-dwell`, transform only) and the end of that fill is what advances the list, so the line and the timing cannot disagree. The tour runs only while the section is on screen, pauses while the pointer or keyboard focus is on the list, and stops for good the first time someone picks a way; from then on the active rule is simply solid. Under reduced motion it never starts. Both paragraphs stay visible at all times and only emphasis moves (an unselected title drops to 50%, its paragraph to the muted token and never lower, because it is still content to read), so nothing changes height and nothing below shifts. Each way is a real `<button aria-pressed>`.
 
+### The Honest Part
+
+The quiet section (`honest-part.tsx`), after Moves Like Text: the mint holds the bitcoin, and what that does and does not mean. A left-aligned Display 2 statement in the two-tone device (currently "The mint holds the bitcoin. / You can leave any time."), then one paragraph hung off the right of the grid (columns 5 to 12) at a one-off statement size between Subhead and Display 3. No media. Every sentence in it is re-cut from copy the page already carried; it makes no new claim, and it carries the custodial-honesty rule from PRODUCT.md.
+
+The paragraph fills with ink as it is read: set once at 45%, with an identical full-ink copy on top uncovered from the top down by scroll, through a soft 4rem edge. The uncovering is two counter-moving transforms (a clipping box slides up while the copy inside slides down by the same amount), never a per-frame mask or colour change, so the text is drawn once. Under reduced motion there is no second copy and the paragraph is simply in full ink.
+
+### Start
+
+The closer (`start.tsx`), after the FAQ and before the footer. A centred Display 2 two-tone statement (currently "Three ways in. / Nothing to sign up for."), the three install badges, and two proof sentences that each link to where they can be checked, as plain underlined links. Framed above and below by two rows of the hero's oversized token text (`token-row.tsx`, shared with the hero), travelling with the section's scroll, so the page ends on the same motif it opened with.
+
+### The Page Arc
+
+The page is a story in four acts, in this order: what it is (Hero Stage), why it's different (No Account, tap to pay, Moves Like Text), why it's safe to try (The Honest Part, backup), and how to start (FAQ, Start). Every section heading except the FAQ's uses the two-tone device: a statement in foreground, its consequence or counterpart at 45%. The FAQ keeps only questions the sections don't already answer.
+
 ### Browser Chrome (signature component)
 
 The wallet ships natively on iOS and Android, and also runs in any modern browser without install. The signature visual is a stylized desktop-browser chrome (`<BrowserChrome>`): three small dot controls on the left, a transparent URL bar reading `cashu.me`, and a hairline-bordered content area below. It represents the browser path honestly: the path that needs no app-store install, the path most visitors discovering the page from a desktop link will take first. Scoped to the wallet-showcase section; the hero is permitted to use platform-store badges for native install.

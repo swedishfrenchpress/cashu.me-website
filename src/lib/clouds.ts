@@ -101,14 +101,10 @@ export const SECTION_CLOUDS: Record<string, SectionClouds> = {
   // Anchors are absolute page progress, so they have to be re-derived whenever
   // a section above them is added, removed or resized. The rule: an anchor is
   // its section's centred progress (centre of the section at the centre of a
-  // 1440 x 900 viewport) plus the lead its clouds were authored with, which
-  // never changes: features +0.042, tap-to-pay +0.041, feature-2 +0.039,
-  // faq +0.009, and 0 for the sections added since. Done three times so far:
-  // when the hero became a 260svh track, when no-account went in, and when
-  // moves-like-text replaced the card grid. (The leads were first taken
-  // while the tap-to-pay clip still resized the page as it loaded; they are
-  // now measured against the settled page, which is the one the clouds were
-  // placed by eye on.)
+  // 1440 x 900 viewport, measured on the settled page) plus the lead its
+  // clouds were authored with, which never changes: tap-to-pay +0.041,
+  // backup +0.039, faq +0.009, and 0 for every section added in the story
+  // redesign. Last re-derived when the page became the full four-act story.
   hero: {
     anchor: 0.04,
     clouds: [
@@ -125,22 +121,14 @@ export const SECTION_CLOUDS: Record<string, SectionClouds> = {
   // Neither renders below md, where the column fills the width and a cloud
   // would have nowhere to sit but behind the diagram's labels.
   "no-account": {
-    anchor: 0.316,
+    anchor: 0.299,
     clouds: [
       { variant: "cloud-06", top: "4%", left: "5%", width: 150, tier: "far" },
       { variant: "cloud-02", top: "68%", right: "4%", width: 180, tier: "mid" },
     ],
   },
-  features: {
-    anchor: 0.485,
-    clouds: [
-      { variant: "cloud-05", top: "8%", left: "1%", width: 155, tier: "far", flip: true },
-      { variant: "cloud-04", top: "-6%", right: "13%", width: 90, tier: "far" },
-      { variant: "cloud-06", top: "66%", right: "1%", width: 125, tier: "mid", mobile: true, mobileWidth: 72 },
-    ],
-  },
   "tap-to-pay": {
-    anchor: 0.624,
+    anchor: 0.484,
     clouds: [
       { variant: "cloud-02", top: "2%", left: "5%", width: 205, tier: "far" },
       { variant: "cloud-01", top: "56%", left: "0.5%", width: 190, tier: "mid", flip: true, mobile: true, mobileWidth: 110 },
@@ -150,24 +138,43 @@ export const SECTION_CLOUDS: Record<string, SectionClouds> = {
   // cloud takes the open sky to the right of the statement, the other sits
   // out in the left gutter below the list. Desktop only, like no-account.
   "moves-like-text": {
-    anchor: 0.727,
+    anchor: 0.58,
     clouds: [
       { variant: "cloud-07", top: "1%", right: "5%", width: 190, tier: "mid" },
       { variant: "cloud-05", top: "80%", left: "0.5%", width: 95, tier: "far" },
     ],
   },
-  "feature-2": {
-    anchor: 0.877,
+  // The quiet section: a statement at the left and a paragraph hung off the
+  // right. One small cloud in the sky right of the statement, one in the
+  // empty left column beside the paragraph. Desktop only.
+  "honest-part": {
+    anchor: 0.688,
+    clouds: [
+      { variant: "cloud-04", top: "2%", right: "6%", width: 120, tier: "far", flip: true },
+      { variant: "cloud-06", top: "62%", left: "3%", width: 160, tier: "far" },
+    ],
+  },
+  backup: {
+    anchor: 0.822,
     clouds: [
       { variant: "cloud-03", top: "-5%", left: "1%", width: 140, tier: "mid", flip: true, mobile: true, mobileWidth: 80 },
       { variant: "cloud-06", top: "63%", right: "0.5%", width: 170, tier: "far" },
     ],
   },
   faq: {
-    anchor: 0.936,
+    anchor: 0.867,
     clouds: [
       { variant: "cloud-04", top: "3%", right: "3%", width: 145, tier: "far", flip: true },
       { variant: "cloud-06", top: "68%", left: "4%", width: 82, tier: "far" },
+    ],
+  },
+  // The closer is framed top and bottom by token rows, so its clouds sit in
+  // the side gutters at mid height, level with the badges. Desktop only.
+  start: {
+    anchor: 0.93,
+    clouds: [
+      { variant: "cloud-07", top: "40%", left: "2%", width: 170, tier: "mid" },
+      { variant: "cloud-05", top: "34%", right: "4%", width: 110, tier: "far" },
     ],
   },
   footer: {

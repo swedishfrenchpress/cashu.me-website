@@ -1,7 +1,8 @@
 import { Section } from "@/components/section";
+import { Haze } from "@/components/sky/haze";
 import { FeatureCopy } from "./feature-copy";
 import { FeatureVideo } from "./feature-video";
-import type { siteConfig } from "@/lib/config";
+import type { Feature } from "@/lib/config";
 import { cn } from "@/lib/utils";
 import Image from "next/image";
 
@@ -31,7 +32,7 @@ const MEDIA_CLASS =
   "relative h-auto w-full max-w-[300px] rounded-[2rem] border border-foreground/15 drop-shadow-2xl";
 
 interface FeatureHighlightProps {
-  feature: (typeof siteConfig.featureHighlight)[number];
+  feature: Feature;
   layoutIndex: number;
   className?: string;
   id?: string;
@@ -45,6 +46,8 @@ export function FeatureHighlight({
 }: FeatureHighlightProps) {
   const layout = LAYOUTS[layoutIndex] ?? LAYOUTS[LAYOUTS.length - 1];
   const { title, description } = feature;
+  // A two-tone title is two sentences; as alt text it is just one line.
+  const label = typeof title === "string" ? title : title.join(" ");
   const imageSrc = "imageSrc" in feature ? feature.imageSrc : undefined;
   const imageSrcDark =
     "imageSrcDark" in feature ? feature.imageSrcDark : undefined;
@@ -75,13 +78,9 @@ export function FeatureHighlight({
           )}
         >
           <div className="relative">
-            {/* Bright haze lifts the phone off the sky, matching the hero. */}
-            <div
-              aria-hidden
-              className="pointer-events-none absolute inset-0 flex items-center justify-center"
-            >
-              <div className="size-[520px] rounded-full bg-white/50 blur-[140px]" />
-            </div>
+            {/* Bright haze lifts the phone off the sky, matching the hero.
+                A gradient, not a 140px blur: see Haze. */}
+            <Haze className="left-1/2 top-1/2 size-[min(640px,100vw)] -translate-x-1/2 -translate-y-1/2" />
             {videoSrc ? (
               <FeatureVideo
                 src={videoSrc}
@@ -94,7 +93,7 @@ export function FeatureHighlight({
               <>
                 <Image
                   src={imageSrc}
-                  alt={title}
+                  alt={label}
                   width={1206}
                   height={2622}
                   sizes="300px"
@@ -103,7 +102,7 @@ export function FeatureHighlight({
                 {imageSrcDark && (
                   <Image
                     src={imageSrcDark}
-                    alt={title}
+                    alt={label}
                     width={1206}
                     height={2622}
                     sizes="300px"
