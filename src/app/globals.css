@@ -253,6 +253,14 @@
   --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
 }
 
+:root {
+  /* The nav pill's height in normal flow. The header takes exactly this much
+     room, and the hero pulls itself up by the same amount so its sticky stage
+     starts at the very top of the page with the pill floating over it. One
+     value, so the two can't drift apart. */
+  --header-height: 4.375rem;
+}
+
 html {
   /* overscroll/rubber-band areas match the page top */
   background: var(--sky-top);

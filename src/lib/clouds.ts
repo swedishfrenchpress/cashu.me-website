@@ -93,24 +93,28 @@ export const TIERS: Record<
 
 /** keyed by section id — <Section> and manual mounts look their sets up here */
 export const SECTION_CLOUDS: Record<string, SectionClouds> = {
+  // The hero is a pinned, viewport-high stage, so these offsets are shares of
+  // one screen, not of a tall section: gutters only, clear of the centred
+  // headline, the hand and the closing line. Because the stage stays pinned
+  // while the page scrolls, the clouds keep rising through it.
+  //
+  // Every anchor below this one was re-derived when the hero became a 260svh
+  // track (the page grew by 840px at a 900px-high viewport): each moved by
+  // exactly the amount its section's own centre moved, so the clouds sit
+  // where they were authored when their section is centred.
   hero: {
-    anchor: 0.02,
+    anchor: 0.04,
     clouds: [
-      { variant: "cloud-06", top: "2%", left: "30%", width: 340, tier: "far", mobile: true, mobileWidth: 200 },
-      { variant: "cloud-05", top: "7%", right: "6%", width: 115, tier: "far", mobile: true, mobileWidth: 64 },
-      { variant: "cloud-03", top: "9%", left: "1%", width: 260, tier: "mid" },
-      { variant: "cloud-04", top: "29%", right: "2%", width: 155, tier: "mid" },
-      { variant: "cloud-02", top: "47%", left: "0.5%", width: 135, tier: "mid" },
-      // fill the bare lower-left band beside the phone: cloud-07 is the only
-      // variant not otherwise used in the hero, plus a small far wisp for depth
-      { variant: "cloud-07", top: "63%", left: "3%", width: 215, tier: "mid" },
-      { variant: "cloud-04", top: "83%", left: "17%", width: 95, tier: "far", flip: true },
-      // the signature: larger, tucked partially behind the hand+phone photo
-      { variant: "cloud-01", top: "45%", right: "16%", width: 380, tier: "near", flip: true },
+      { variant: "cloud-03", top: "13%", left: "2%", width: 240, tier: "mid", mobile: true, mobileWidth: 96 },
+      { variant: "cloud-05", top: "11%", right: "7%", width: 120, tier: "far", mobile: true, mobileWidth: 60 },
+      { variant: "cloud-07", top: "60%", left: "5%", width: 200, tier: "mid" },
+      // the signature: the large one, to the right of where the hand rests
+      { variant: "cloud-01", top: "52%", right: "3%", width: 320, tier: "near", flip: true },
+      { variant: "cloud-04", top: "84%", left: "21%", width: 95, tier: "far", flip: true },
     ],
   },
   features: {
-    anchor: 0.28,
+    anchor: 0.372,
     clouds: [
       { variant: "cloud-05", top: "8%", left: "1%", width: 155, tier: "far", flip: true },
       { variant: "cloud-04", top: "-6%", right: "13%", width: 90, tier: "far" },
@@ -118,28 +122,28 @@ export const SECTION_CLOUDS: Record<string, SectionClouds> = {
     ],
   },
   "tap-to-pay": {
-    anchor: 0.45,
+    anchor: 0.522,
     clouds: [
       { variant: "cloud-02", top: "2%", left: "5%", width: 205, tier: "far" },
       { variant: "cloud-01", top: "56%", left: "0.5%", width: 190, tier: "mid", flip: true, mobile: true, mobileWidth: 110 },
     ],
   },
   "feature-2": {
-    anchor: 0.60,
+    anchor: 0.655,
     clouds: [
       { variant: "cloud-03", top: "-5%", left: "1%", width: 140, tier: "mid", flip: true, mobile: true, mobileWidth: 80 },
       { variant: "cloud-06", top: "63%", right: "0.5%", width: 170, tier: "far" },
     ],
   },
   bento: {
-    anchor: 0.75,
+    anchor: 0.783,
     clouds: [
       { variant: "cloud-07", top: "-5%", right: "3%", width: 220, tier: "mid", mobile: true, mobileWidth: 130 },
       { variant: "cloud-05", top: "52%", left: "0.5%", width: 95, tier: "far" },
     ],
   },
   faq: {
-    anchor: 0.92,
+    anchor: 0.931,
     clouds: [
       { variant: "cloud-04", top: "3%", right: "3%", width: 145, tier: "far", flip: true },
       { variant: "cloud-06", top: "68%", left: "4%", width: 82, tier: "far" },

@@ -34,7 +34,9 @@ export function Header() {
   }, []);
 
   return (
-    <header className="sticky top-4 z-50 flex justify-center px-4 lg:px-6">
+    // The explicit height is the pill's natural one. It is pinned because the
+    // hero offsets itself by the same variable (see --header-height).
+    <header className="sticky top-4 z-50 flex h-[var(--header-height)] justify-center px-4 lg:px-6">
       <div
         className={cn(
           "relative flex w-full max-w-5xl flex-nowrap items-center justify-between gap-6 rounded-full border border-glass-border bg-background/55 px-6 py-3 shadow-[var(--glass-shadow)] backdrop-blur-lg transition-[background-color,border-color] duration-500 ease-out-quart before:pointer-events-none before:absolute before:inset-0 before:rounded-full before:content-[''] before:[background:var(--glass-sheen)] lg:px-8",

@@ -132,7 +132,7 @@ The aesthetic is editorial and committed, not enterprise. Restraint is the voice
 
 **Key Characteristics:**
 
-- Editorial scale (hero up to ~10.5rem at large viewports), tight tracking (`-0.035em` in mixed case), short leading (1 on Display 1).
+- Editorial scale (hero headline up to 6.25rem, held to one line so the first screen also carries the lead and the install badges), tight tracking (`-0.035em` in mixed case), short leading (1 on every Display tier).
 - One continuous daylight-sky surface page-wide; clouds are photographic cutouts, small, ambient, never the subject.
 - Lilac accent used sparingly: CTA hover, link underlines, `::selection`. Never large fields.
 - One shared frosted-glass recipe (§5 Buttons), reused verbatim on buttons, the nav bar, custody-comparison's checkpoint/chips, and the bento cards — four named surfaces, one recipe, not four inventions.
@@ -185,8 +185,8 @@ A single sky surface anchored by ink type and one chromatic accent. The palette 
 
 ### Hierarchy
 
-- **Display 1** (Manrope 500, `clamp(3.5rem, 10vw, 10.5rem)`, line-height 1, tracking -0.035em): Hero statements. One per page. The hero `<h1>` runs uppercase with loosened tracking (`-0.01em`) — a one-off override at that call site, not a change to the shared tier; if Display 1 is ever used elsewhere it stays mixed-case at the tighter tracking.
-- **Display 2** (Manrope 500, `clamp(2.5rem, 6.2vw, 6.25rem)`, line-height 1, tracking -0.035em): Section headings ("What's different.", "Who holds the bitcoin.").
+- **Display 1** (Manrope 500, `clamp(3.5rem, 10vw, 10.5rem)`, line-height 1, tracking -0.035em): The largest statement tier. Currently unused: the hero headline stepped down to Display 2 when the hero became a scroll stage (see Hero Stage, §5). The utility stays defined; if it is used again it stays mixed-case at this tracking, one per page.
+- **Display 2** (Manrope 500, `clamp(2.5rem, 6.2vw, 6.25rem)`, line-height 1, tracking -0.035em): Section headings ("What's different.", "Who holds the bitcoin."), and the hero `<h1>`. The hero runs it uppercase with loosened tracking (`-0.015em`) and one extra cap, `min(6.2vw, 11svh)`, so a short viewport can't let the headline push the lead and the install badges off the first screen. Both are one-off overrides at that call site, not changes to the shared tier.
 - **Display 3** (Manrope 500, `clamp(1.75rem, 3vw, 3rem)`, line-height 1, tracking -0.03em): Sub-section / smaller display moments, including bento card titles.
 - **Lead** (Geist Sans 400, `clamp(1.25rem, 1.3vw + 0.7rem, 1.625rem)`, line-height 1.5, tracking -0.008em): Standalone introductory paragraphs after a Display heading. Capped at 48-55ch.
 - **Subhead** (Manrope 500, `clamp(1.125rem, 1.4vw + 0.5rem, 1.5rem)`, line-height 1.3, tracking -0.015em): The one display-face step below Display 3 — section sub-headings that need Manrope's voice at body-adjacent scale.
@@ -196,7 +196,7 @@ A single sky surface anchored by ink type and one chromatic accent. The palette 
 
 ### Named Rules
 
-**The Specimen Scale Rule.** Display 1 is reserved for the page's apex moment: the opening hero (currently "A Cashu Wallet.", `siteConfig.description`). No element in the body of the page ever reaches that size.
+**The Specimen Scale Rule.** The opening hero headline (currently "A Cashu Wallet.", `siteConfig.description`) is the page's apex statement, and it is uppercase: no other heading on the page is. It is set at Display 2, sharing the section headings' size on purpose, because the first screen has to hold the whole pitch (what it is, one line of why, three ways to install) above the fold. Display 1 is held in reserve above it and no element in the body of the page reaches that size.
 
 **The Wordmark Tier.** A single scale step exists above Display 1 — `type-wordmark` (`clamp(3.25rem, 18vw, 14rem)`, weight 600, tracking -0.05em). The 3.25rem floor is load-bearing, not a round number: 18vw alone would need a viewport ≥ ~356px to clear a 4rem floor, and below that "cashu.me" (one unbreakable word) overflows its container at the narrowest supported width (320px). It is reserved for the footer brand sign-off (a viewport-spanning `CASHU.ME`) and never appears elsewhere; it's a brand mark, not a heading, and operates outside the Display hierarchy.
 
@@ -258,6 +258,19 @@ One uniform keyboard-focus treatment across every interactive element (`a`, `but
 ### Navigation
 
 The header is a floating glass bar, a fully-round pill (`rounded-full`), not an edge-to-edge strip: inset from the top and sides (`top-4`, capped at `max-w-5xl`, centered), carrying the frosted-glass recipe from Buttons above **plus** a navbar-only glossy sheen. The sheen is a fixed diagonal light band (`--glass-sheen`, defined per theme in `globals.css`) drawn over the frosted surface via a `::before` overlay, so more of the frosting reads — brighter on daylight, subtler on the night surface. This is the one place the shared recipe is intentionally extended: the navbar is the distinguished chrome. The sheen stays navbar-only — do not spread it to buttons, badges, cards, or chips. It's present from first paint — not scroll-gated — and past 20px of scroll it intensifies slightly (`background/55`→`/75`, border `glass-border`→`glass-border-strong`), reusing the button's own hover tokens rather than inventing new ones. The brand lockup is a 28px monogram square (the transparent pixel-art Cashu mark, served `unoptimized` via next/image — see The Ambient Sky Rule) next to the wordmark "cashu.me" in Manrope 500, uppercase, tracking `0.14em`. Links are foreground/70%, hover full foreground. The right-aligned CTA sits inside the nav pill at all times; below `lg` it collapses to a `MobileDrawer` trigger. The theme toggle (a sun/moon icon button switching light ↔ dark, see The Night Sky) sits with the external icon links on desktop and beside the drawer trigger below `lg`; until first use the site follows the system preference.
+
+### Hero Stage
+
+The hero (`hero.tsx`) is a scroll stage: a 260svh track holding a sticky, viewport-high frame. One scroll-progress value (0 at the top of the page, 1 as the frame releases) drives everything in it, in this order:
+
+- **0 to 0.2**: the first screen lifts away. It is complete on its own: the headline, one line of lead (`siteConfig.hero.lead`), and the three install badges, with the hand photograph peeking at the fold. The scroll is the payoff, never a gate in front of the pitch or the install paths.
+- **0 to 0.5**: the hand rises to centre stage.
+- **0.1 to 0.4, then continuing**: three rows of oversized token text (`hero-token-rows.tsx`, Azeret Mono at 10svh, foreground at 11%, the `cashuB` prefix in lilac) arrive behind the hand and travel against each other. The hand is holding the thing the text is. The text is decoration shaped like a token, not a spendable one.
+- **0.62 to 0.8**: the closing two-tone line (`siteConfig.hero.closing`) lands under the hand: the statement in foreground, its consequence at 45%. Currently "In your hand. / Not in an account."
+
+The track pulls itself up by `--header-height`, which the header is pinned to, so the frame starts at the very top of the page with the nav pill floating over it. Reduced motion gets no pinning and no scroll link: the first screen sits in normal flow and the frame below it shows the finished composition. Below `lg` nothing changes structurally; sizes come from `svh` and `vw` clamps.
+
+**The Stage Layer Rule.** Anything in the stage that moves with the scroll is drawn once and then only repositioned. Motion writes a plain 2D transform per frame, which the browser does not promote by itself, so each moving element that is large (the token rows, the hand photo) carries `will-change: transform` on a wrapper its own size. Nothing in the stage uses a large `blur()` (the haze behind the hand is a radial gradient), no element is left with `filter: blur(0px)` after its entrance (the reveal ends with the filter removed), a group that fades in never starts at exactly opacity 0 (0.01, so its layers exist before they are needed), and the first screen is set to `visibility: hidden` once it has faded. The budget is 8.3ms a frame (120Hz), measured with a scripted scroll; the reasons for each line are in the comments beside it.
 
 ### Browser Chrome (signature component)
 

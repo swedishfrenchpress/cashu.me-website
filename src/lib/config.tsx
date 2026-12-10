@@ -41,6 +41,14 @@ export const siteConfig = {
     "A native wallet for iPhone and Android. Hold bearer ecash on your device, send with a tap, redeem to any Lightning address. No account.",
   url: "https://cashu.me",
   cta: "Open wallet",
+  // Hero stage copy. `lead` sits under the headline on the first screen, so
+  // it is one short line (the longer `tagline` above stays the metadata
+  // description). `closing` is the two-tone line that lands under the hand
+  // once the stage has played: the statement, then its consequence.
+  hero: {
+    lead: "The first one. Bearer ecash on iPhone, Android and the web. No account.",
+    closing: ["In your hand.", "Not in an account."],
+  },
   keywords: [
     "Cashu",
     "ecash",
