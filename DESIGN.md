@@ -237,7 +237,7 @@ Touch target: 44px minimum height on every button (`h-11`); the App Store / APK 
 This is the site's one shared glass recipe — reused verbatim, not reinvented per surface, by:
 - The header nav bar (see Navigation) — the one surface that extends it, with a full-pill radius and a navbar-only `--glass-sheen` highlight.
 - Custody-comparison's checkpoint band and chips (see Chips).
-- The three bento cards (see Cards / Containers).
+- The two bento cards (see Cards / Containers).
 
 ### Chips
 
@@ -245,7 +245,7 @@ Tag chips are cosmetic enumerations, never state-bearing. The custody-comparison
 
 ### Cards / Containers
 
-The system otherwise avoids cards: section bodies are not cards, pillar items are not cards, they're vertical compositions separated by 1px hairline rules. The one card-like container the system does use is the bento grid's three cards (`bento.tsx`), which carry the same frosted-glass recipe as buttons/nav/chips (`rounded-lg`, `border-glass-border`, `bg-background/55`, `backdrop-blur-lg`, `shadow-[var(--glass-shadow)]`). Any new card-like container beyond the bento grid must be flat, hairline-bordered, and never nested — the glass treatment does not extend past this one named exception.
+The system otherwise avoids cards: section bodies are not cards, pillar items are not cards, they're vertical compositions separated by 1px hairline rules. The one card-like container the system does use is the bento grid's two cards (`bento.tsx`; the custody comparison that was once a third card is now its own section, see No Account below), which carry the same frosted-glass recipe as buttons/nav/chips (`rounded-lg`, `border-glass-border`, `bg-background/55`, `backdrop-blur-lg`, `shadow-[var(--glass-shadow)]`). Any new card-like container beyond the bento grid must be flat, hairline-bordered, and never nested — the glass treatment does not extend past this one named exception.
 
 ### Inputs
 
@@ -271,6 +271,10 @@ The hero (`hero.tsx`) is a scroll stage: a 260svh track holding a sticky, viewpo
 The track pulls itself up by `--header-height`, which the header is pinned to, so the frame starts at the very top of the page with the nav pill floating over it. Reduced motion gets no pinning and no scroll link: the first screen sits in normal flow and the frame below it shows the finished composition. Below `lg` nothing changes structurally; sizes come from `svh` and `vw` clamps.
 
 **The Stage Layer Rule.** Anything in the stage that moves with the scroll is drawn once and then only repositioned. Motion writes a plain 2D transform per frame, which the browser does not promote by itself, so each moving element that is large (the token rows, the hand photo) carries `will-change: transform` on a wrapper its own size. Nothing in the stage uses a large `blur()` (the haze behind the hand is a radial gradient), no element is left with `filter: blur(0px)` after its entrance (the reveal ends with the filter removed), a group that fades in never starts at exactly opacity 0 (0.01, so its layers exist before they are needed), and the first screen is set to `visibility: hidden` once it has faded. The budget is 8.3ms a frame (120Hz), measured with a scripted scroll; the reasons for each line are in the comments beside it.
+
+### No Account
+
+The section straight after the hero (`no-account.tsx`). The hero closes on "not in an account"; this says what that means. A centred column: a Display 2 statement in the hero's two-tone device (statement in foreground, counterpart at 45%, each half its own block so neither wraps into the other; currently "Account wallets see everything. / A mint signs blind."), one Lead paragraph capped at 52ch, then the custody-comparison diagram. The section is flat: no card, no border. The diagram is the page's argument, so it has the page's width to itself and is zoomed to 1.2x from `lg` up (it was drawn at card size, 640px). It is centred on purpose: it continues the hero's centred closing line, and the section after it is a left-text, right-media pair, so the same layout never appears twice in a row. The second sentence of its paragraph makes the same claim as the privacy FAQ in the same words; keep the two in step.
 
 ### Browser Chrome (signature component)
 

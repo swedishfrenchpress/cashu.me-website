@@ -12,6 +12,7 @@ import {
   REVEAL_DURATION_LG,
   REVEAL_DURATION_MD,
   REVEAL_DURATION_SM,
+  REVEAL_SHARP,
   REVEAL_STAGGER,
 } from "@/lib/animation";
 import { SECTION_CLOUDS } from "@/lib/clouds";
@@ -81,15 +82,6 @@ const HAND_ALT =
 // The photo is --hand-w wide; `vh` because `svh` is not safe in `sizes`.
 const HAND_SIZES = "min(67vh, 94vw)";
 
-// Where every blur-reveal entrance ends. The filter is removed outright once
-// the animation finishes: left at `blur(0px)` it looks identical but keeps a
-// filter surface alive for the life of the page, and one of the elements that
-// had it is the hand photo, which then moves on every scroll frame.
-const SHARP = {
-  filter: "blur(0px)",
-  transitionEnd: { filter: "none" },
-};
-
 /** The first screen: what it is, one line of why, three ways to install. */
 function HeroIntro() {
   const reduceMotion = useReducedMotion();
@@ -110,7 +102,7 @@ function HeroIntro() {
           the install badges off a short first screen. */}
       <m.h1
         initial={reduceMotion ? false : { filter: "blur(10px)" }}
-        animate={SHARP}
+        animate={REVEAL_SHARP}
         transition={
           reduceMotion
             ? { duration: 0 }
@@ -123,7 +115,7 @@ function HeroIntro() {
       </m.h1>
       <m.p
         initial={reduceMotion ? false : { y: 16, filter: "blur(8px)" }}
-        animate={{ y: 0, ...SHARP }}
+        animate={{ y: 0, ...REVEAL_SHARP }}
         transition={reveal(1, REVEAL_DURATION_MD)}
         className="motion-reveal mx-auto mt-5 max-w-[62ch] type-lead text-foreground/75"
       >
@@ -131,7 +123,7 @@ function HeroIntro() {
       </m.p>
       <m.div
         initial={reduceMotion ? false : { y: 16, filter: "blur(8px)" }}
-        animate={{ y: 0, ...SHARP }}
+        animate={{ y: 0, ...REVEAL_SHARP }}
         transition={reveal(2, REVEAL_DURATION_SM)}
         className="motion-reveal mx-auto mt-8 flex w-full max-w-xs flex-col items-stretch gap-3 sm:w-auto sm:max-w-none sm:flex-row sm:flex-wrap sm:items-center sm:justify-center sm:gap-4"
       >
@@ -155,7 +147,7 @@ function HeroHand() {
   return (
     <m.div
       initial={reduceMotion ? false : { y: 24, filter: "blur(8px)" }}
-      animate={{ y: 0, ...SHARP }}
+      animate={{ y: 0, ...REVEAL_SHARP }}
       transition={
         reduceMotion
           ? { duration: 0 }

@@ -5,6 +5,7 @@ import { Footer } from "@/components/sections/footer";
 import { siteConfig } from "@/lib/config";
 
 import { FeatureHighlight } from "@/components/sections/feature-highlight";
+import { NoAccount } from "@/components/sections/no-account";
 import { TapToPay } from "@/components/sections/tap-to-pay";
 import { BentoGrid } from "@/components/sections/bento";
 
@@ -14,6 +15,7 @@ export default function Home() {
       <Header />
       <main>
         <Hero />
+        <NoAccount />
         <FeatureHighlight
           id="features"
           feature={siteConfig.featureHighlight[0]}

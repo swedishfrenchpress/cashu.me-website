@@ -98,10 +98,13 @@ export const SECTION_CLOUDS: Record<string, SectionClouds> = {
   // headline, the hand and the closing line. Because the stage stays pinned
   // while the page scrolls, the clouds keep rising through it.
   //
-  // Every anchor below this one was re-derived when the hero became a 260svh
-  // track (the page grew by 840px at a 900px-high viewport): each moved by
-  // exactly the amount its section's own centre moved, so the clouds sit
-  // where they were authored when their section is centred.
+  // Anchors are absolute page progress, so they have to be re-derived whenever
+  // a section above them is added, removed or resized. The rule: an anchor is
+  // its section's centred progress (centre of the section at the centre of a
+  // 1440 x 900 viewport) plus the lead its clouds were authored with, which
+  // never changes: features +0.035, tap-to-pay +0.044, feature-2 +0.052,
+  // bento +0.021, faq +0.011, and 0 for the sections added since. Done twice
+  // so far: when the hero became a 260svh track, and when no-account went in.
   hero: {
     anchor: 0.04,
     clouds: [
@@ -113,8 +116,19 @@ export const SECTION_CLOUDS: Record<string, SectionClouds> = {
       { variant: "cloud-04", top: "84%", left: "21%", width: 95, tier: "far", flip: true },
     ],
   },
+  // A centred column of copy with the diagram under it: both clouds stay out
+  // in the gutters, one above the statement and one beside the diagram.
+  // Neither renders below md, where the column fills the width and a cloud
+  // would have nowhere to sit but behind the diagram's labels.
+  "no-account": {
+    anchor: 0.327,
+    clouds: [
+      { variant: "cloud-06", top: "4%", left: "5%", width: 150, tier: "far" },
+      { variant: "cloud-02", top: "68%", right: "4%", width: 180, tier: "mid" },
+    ],
+  },
   features: {
-    anchor: 0.372,
+    anchor: 0.493,
     clouds: [
       { variant: "cloud-05", top: "8%", left: "1%", width: 155, tier: "far", flip: true },
       { variant: "cloud-04", top: "-6%", right: "13%", width: 90, tier: "far" },
@@ -122,28 +136,28 @@ export const SECTION_CLOUDS: Record<string, SectionClouds> = {
     ],
   },
   "tap-to-pay": {
-    anchor: 0.522,
+    anchor: 0.634,
     clouds: [
       { variant: "cloud-02", top: "2%", left: "5%", width: 205, tier: "far" },
       { variant: "cloud-01", top: "56%", left: "0.5%", width: 190, tier: "mid", flip: true, mobile: true, mobileWidth: 110 },
     ],
   },
   "feature-2": {
-    anchor: 0.655,
+    anchor: 0.758,
     clouds: [
       { variant: "cloud-03", top: "-5%", left: "1%", width: 140, tier: "mid", flip: true, mobile: true, mobileWidth: 80 },
       { variant: "cloud-06", top: "63%", right: "0.5%", width: 170, tier: "far" },
     ],
   },
   bento: {
-    anchor: 0.783,
+    anchor: 0.837,
     clouds: [
       { variant: "cloud-07", top: "-5%", right: "3%", width: 220, tier: "mid", mobile: true, mobileWidth: 130 },
       { variant: "cloud-05", top: "52%", left: "0.5%", width: 95, tier: "far" },
     ],
   },
   faq: {
-    anchor: 0.931,
+    anchor: 0.937,
     clouds: [
       { variant: "cloud-04", top: "3%", right: "3%", width: 145, tier: "far", flip: true },
       { variant: "cloud-06", top: "68%", left: "4%", width: 82, tier: "far" },

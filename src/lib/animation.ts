@@ -14,3 +14,13 @@ export const REVEAL_DURATION_SM = 0.3; // small chrome: badges, stagger children
 
 // Delay step between cascading elements in a reveal group.
 export const REVEAL_STAGGER = 0.08;
+
+// Where a blur reveal ends: spread it into the `animate` / `whileInView`
+// target. The filter is removed outright once the animation finishes. Left at
+// `blur(0px)` it looks identical but keeps a filter surface alive for the life
+// of the page, which costs a compositing pass on every frame the element (or
+// anything over it) moves.
+export const REVEAL_SHARP = {
+  filter: "blur(0px)",
+  transitionEnd: { filter: "none" },
+};

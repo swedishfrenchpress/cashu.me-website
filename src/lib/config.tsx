@@ -1,21 +1,16 @@
 import type { ReactNode } from "react";
 
-// Discriminated on `id` so bento.tsx narrows: the custody-comparison card
-// renders the <CustodyComparison /> illustration and carries no image, the
-// other two carry a theme-swapped pair.
+// `id` picks the card's media treatment in bento.tsx. Each card carries a
+// theme-swapped screenshot pair.
 type BentoItem = {
+  id: "imessage-chat" | "lightning-address";
   title: string;
   content: string;
   fullWidth: boolean;
-} & (
-  | { id: "custody-comparison" }
-  | {
-      id: "imessage-chat" | "lightning-address";
-      imageSrc: string;
-      imageSrcDark?: string;
-      imageAlt: string;
-    }
-);
+  imageSrc: string;
+  imageSrcDark?: string;
+  imageAlt: string;
+};
 
 const links = {
   wallet: "https://wallet.cashu.me",
@@ -48,6 +43,15 @@ export const siteConfig = {
   hero: {
     lead: "The first one. Bearer ecash on iPhone, Android and the web. No account.",
     closing: ["In your hand.", "Not in an account."],
+  },
+  // The section straight after the hero: what "not in an account" means.
+  // `title` is the same two-tone device as the hero's closing line, the
+  // statement and then its counterpart. The second sentence of `description`
+  // makes the same claim the privacy FAQ does, in the same words, on purpose.
+  noAccount: {
+    title: ["Account wallets see everything.", "A mint signs blind."],
+    description:
+      "Every send, every receive, every contact, tied to a single account in someone else's database. A mint signs your ecash blind, without seeing what it's signing, so it can't link your withdrawal to your later spend.",
   },
   keywords: [
     "Cashu",
@@ -86,15 +90,6 @@ export const siteConfig = {
     videoSrc: "/videos/tap-to-pay.mp4",
   },
   bento: [
-    {
-      id: "custody-comparison",
-      title: "Account wallets see everything.",
-      content:
-        "Every send, every receive, every contact, tied to a single account in someone else's database. A change of policy is a change of access.",
-      // No imageSrc: bento.tsx renders <CustodyComparison /> for this id and
-      // never reads one.
-      fullWidth: true,
-    },
     {
       id: "imessage-chat",
       title: "iMessage, SMS, Bluetooth, your group chat.",

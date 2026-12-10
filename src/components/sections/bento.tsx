@@ -1,10 +1,9 @@
-import { CustodyComparison } from "@/components/illustrations/custody-comparison";
 import { BentoMotion } from "./bento-motion";
 import { siteConfig } from "@/lib/config";
 import { cn } from "@/lib/utils";
 import Image from "next/image";
 
-const CARD_MIN_HEIGHTS = ["min-h-[460px]", "min-h-[360px]", "min-h-[420px]"];
+const CARD_MIN_HEIGHTS = ["min-h-[360px]", "min-h-[420px]"];
 
 export function BentoGrid() {
   return (
@@ -30,9 +29,7 @@ export function BentoGrid() {
               </p>
             </div>
             <div className="mt-6 flex justify-center">
-              {item.id === "custody-comparison" ? (
-                <CustodyComparison />
-              ) : item.id === "imessage-chat" ? (
+              {item.id === "imessage-chat" ? (
                 <div className="aspect-[585/422] w-full overflow-hidden rounded-[2rem] border border-white/10 [-webkit-mask-image:linear-gradient(to_bottom,black_55%,transparent)] [mask-image:linear-gradient(to_bottom,black_55%,transparent)]">
                   <Image
                     src={item.imageSrc}
@@ -60,7 +57,7 @@ export function BentoGrid() {
                     />
                   )}
                 </div>
-              ) : item.id === "lightning-address" ? (
+              ) : (
                 <div className="w-full max-w-[340px] self-end">
                   <Image
                     src={item.imageSrc}
@@ -88,19 +85,6 @@ export function BentoGrid() {
                     />
                   )}
                 </div>
-              ) : (
-                <Image
-                  src={item.imageSrc}
-                  alt={item.imageAlt}
-                  width={900}
-                  height={1840}
-                  sizes="200px"
-                  className={cn(
-                    "h-64 w-auto select-none object-contain object-top transition-transform duration-500 group-hover:-translate-y-2 sm:h-80",
-                    item.fullWidth && "sm:h-96",
-                  )}
-                  draggable={false}
-                />
               )}
             </div>
           </div>
