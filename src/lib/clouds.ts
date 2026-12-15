@@ -86,7 +86,9 @@ export const TIERS: Record<
   CloudTier,
   { depth: number; opacity: number; blur: number }
 > = {
-  far: { depth: 0.3, opacity: 0.68, blur: 0.6 },
+  // No blur: a 0.6px blur on a cloud that moves every scroll frame made the
+  // browser re-filter it every frame, for a softening nobody could see.
+  far: { depth: 0.3, opacity: 0.68, blur: 0 },
   mid: { depth: 0.6, opacity: 0.85, blur: 0 },
   near: { depth: 1, opacity: 1, blur: 0 },
 };

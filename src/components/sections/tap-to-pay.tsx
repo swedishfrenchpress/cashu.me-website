@@ -5,7 +5,6 @@ import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { Section } from "@/components/section";
 import {
   easeOutCubic,
-  easeOutQuart,
   REVEAL_DURATION_LG,
   REVEAL_DURATION_MD,
   REVEAL_SHARP,
@@ -89,16 +88,14 @@ export function TapToPay() {
           {!reduceMotion && inView && pageVisible && (
             <div aria-hidden className="pointer-events-none absolute inset-0">
               {[0, 1].map((i) => (
-                <m.span
+                // A CSS animation, not a Motion one: Motion ran these two
+                // rings on the main thread every frame (its JS easing can't
+                // be handed to the compositor), which was most of the page's
+                // idle CPU while this section was on screen.
+                <span
                   key={i}
-                  className="absolute inset-0 rounded-[2rem] border border-primary/25"
-                  animate={{ scale: [1, 1.1], opacity: [0.6, 0] }}
-                  transition={{
-                    duration: 2.6,
-                    repeat: Infinity,
-                    ease: easeOutQuart,
-                    delay: i * 1.3,
-                  }}
+                  className="absolute inset-0 rounded-[2rem] border border-primary/25 animate-pulse-ring"
+                  style={{ animationDelay: `${i * 1.3}s` }}
                 />
               ))}
             </div>
