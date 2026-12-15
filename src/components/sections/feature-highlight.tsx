@@ -64,7 +64,7 @@ export function FeatureHighlight({
       hideHeader
       className={cn("container-page px-6 lg:px-10", className)}
     >
-      <div className="grid grid-cols-12 items-center gap-x-6 gap-y-10 lg:gap-x-10">
+      <div className="grid grid-cols-12 items-center gap-y-10 lg:gap-x-10">
         <FeatureCopy
           title={title}
           description={description}

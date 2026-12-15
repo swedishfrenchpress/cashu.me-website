@@ -28,11 +28,28 @@ export function ThemeToggle({ className }: { className?: string }) {
   return (
     <button
       type="button"
-      onClick={() => setTheme(isDark ? "light" : "dark")}
+      onClick={() => {
+        const next = isDark ? "light" : "dark";
+        // A light/dark switch is a full-screen brightness jump: cross-fade
+        // it where the browser can, and cut it where motion is reduced.
+        const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (!reduce && document.startViewTransition) {
+          // The new theme has to be on the page before the callback
+          // returns, so the transition captures it; next-themes applies it a
+          // render later, so set it here too.
+          document.startViewTransition(() => {
+            document.documentElement.setAttribute("data-theme", next);
+            document.documentElement.style.colorScheme = next;
+            setTheme(next);
+          });
+        } else {
+          setTheme(next);
+        }
+      }}
       aria-label={`Switch to ${isDark ? "light" : "dark"} theme`}
       title={`Switch to ${isDark ? "light" : "dark"} theme`}
       className={cn(
-        "text-foreground/70 transition-colors hover:text-foreground",
+        "text-foreground/70 transition-[color,scale] duration-200 ease-out-quart hover:text-foreground active:scale-[0.92] active:duration-100 motion-reduce:active:scale-100",
         className
       )}
     >

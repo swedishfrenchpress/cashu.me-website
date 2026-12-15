@@ -74,7 +74,7 @@ export function HonestPart() {
       {/* The paragraph hangs off the right of the grid, under a statement
           that starts at the left: the editorial split, with nothing else in
           the section to compete with it. */}
-      <div className="mt-12 grid grid-cols-12 gap-x-6 lg:mt-16 lg:gap-x-10">
+      <div className="mt-12 grid grid-cols-12 lg:mt-16 lg:gap-x-10">
         <div
           ref={paragraphRef}
           className="relative col-span-12 lg:col-span-8 lg:col-start-5"

@@ -13,8 +13,9 @@ import { siteConfig, type Way } from "@/lib/config";
 import { useBlurReveal } from "@/lib/use-blur-reveal";
 import { cn } from "@/lib/utils";
 import { m, useInView } from "framer-motion";
+import { useTheme } from "next-themes";
 import Image from "next/image";
-import { useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 
 /**
  * The other ways ecash moves, after tap to pay: pasted into a message, or
@@ -31,12 +32,72 @@ import { useRef, useState, type CSSProperties } from "react";
  * so nothing changes height and nothing below shifts.
  */
 
-// How long a way holds before the tour moves on.
+// How long a way holds before the tour moves on. A way with a clip holds for
+// the clip instead.
 const DWELL = "6s";
+const dwellFor = (way: Way) => (way.video ? `${way.video.seconds}s` : DWELL);
+
+/** A way's clip, in the screen frame. It loads once the section is near,
+    starts over each time its way becomes active, and pauses when it is not.
+    Under reduced motion it never plays; the poster stands in. */
+function WayVideo({
+  way,
+  active,
+  load,
+  className,
+}: {
+  way: Way & { video: NonNullable<Way["video"]> };
+  active: boolean;
+  load: boolean;
+  className: string;
+}) {
+  const ref = useRef<HTMLVideoElement>(null);
+  const reduceMotion = useReducedMotion();
+  const { resolvedTheme } = useTheme();
+  const dark = resolvedTheme === "dark";
+  const src = dark ? way.video.srcDark : way.video.src;
+  const poster = dark ? way.imageSrcDark : way.imageSrc;
+
+  useEffect(() => {
+    const video = ref.current;
+    if (!video || !load) return;
+    if (active && !reduceMotion) {
+      video.currentTime = 0;
+      void video.play().catch(() => {});
+    } else {
+      video.pause();
+    }
+  }, [active, load, reduceMotion, src]);
+
+  return (
+    <video
+      ref={ref}
+      key={src}
+      src={load ? src : undefined}
+      poster={poster}
+      preload="none"
+      width={way.imageWidth}
+      height={way.imageHeight}
+      muted
+      loop
+      playsInline
+      aria-label={way.imageAlt}
+      className={cn(className, "select-none drop-shadow-2xl")}
+    />
+  );
+}
 
 /** One way's screen. Both stay mounted and cross-fade, so a swap never waits
     on an image. */
-function WayMedia({ way, active }: { way: Way; active: boolean }) {
+function WayMedia({
+  way,
+  active,
+  load,
+}: {
+  way: Way;
+  active: boolean;
+  load: boolean;
+}) {
   // A whole phone screen fills the stage's height; a bottom sheet is shown at
   // its own size. Both get the feature sections' screen treatment.
   const frame =
@@ -53,24 +114,38 @@ function WayMedia({ way, active }: { way: Way; active: boolean }) {
         active ? "opacity-100" : "pointer-events-none translate-y-2 opacity-0",
       )}
     >
-      <Image
-        src={way.imageSrc}
-        alt={way.imageAlt}
-        width={way.imageWidth}
-        height={way.imageHeight}
-        sizes={sizes}
-        className={cn(frame, "select-none drop-shadow-2xl dark:hidden")}
-        draggable={false}
-      />
-      <Image
-        src={way.imageSrcDark}
-        alt={way.imageAlt}
-        width={way.imageWidth}
-        height={way.imageHeight}
-        sizes={sizes}
-        className={cn(frame, "hidden select-none drop-shadow-2xl dark:block")}
-        draggable={false}
-      />
+      {way.video ? (
+        <WayVideo
+          way={way as Way & { video: NonNullable<Way["video"]> }}
+          active={active}
+          load={load}
+          className={frame}
+        />
+      ) : (
+        <>
+          <Image
+            src={way.imageSrc}
+            alt={way.imageAlt}
+            width={way.imageWidth}
+            height={way.imageHeight}
+            sizes={sizes}
+            className={cn(frame, "select-none drop-shadow-2xl dark:hidden")}
+            draggable={false}
+          />
+          <Image
+            src={way.imageSrcDark}
+            alt={way.imageAlt}
+            width={way.imageWidth}
+            height={way.imageHeight}
+            sizes={sizes}
+            className={cn(
+              frame,
+              "hidden select-none drop-shadow-2xl dark:block",
+            )}
+            draggable={false}
+          />
+        </>
+      )}
     </div>
   );
 }
@@ -88,6 +163,8 @@ export function MovesLikeText() {
   const [held, setHeld] = useState(false);
   const bodyRef = useRef<HTMLDivElement>(null);
   const inView = useInView(bodyRef, { margin: "-25% 0px" });
+  // Clips start loading a screen ahead, and stay loaded.
+  const near = useInView(bodyRef, { margin: "100% 0px", once: true });
 
   const tour = touring && !reduceMotion;
 
@@ -125,7 +202,7 @@ export function MovesLikeText() {
                 delay: REVEAL_STAGGER,
               }
         }
-        className="motion-reveal mt-12 grid grid-cols-12 items-center gap-x-6 gap-y-12 lg:mt-16 lg:gap-x-10"
+        className="motion-reveal mt-12 grid grid-cols-12 items-center gap-y-12 lg:mt-16 lg:gap-x-10"
       >
         <ul
           className="col-span-12 lg:col-span-5"
@@ -137,22 +214,21 @@ export function MovesLikeText() {
           {ways.map((way, index) => {
             const isActive = index === active;
             return (
-              <li
-                key={way.id}
-                className="relative border-t border-foreground/15 last:border-b"
-              >
-                {/* The active way's rule, drawn over the hairline. While the
-                    tour runs it fills over DWELL and its end hands over to the
-                    next way; once the tour is over it is simply solid. */}
+              <li key={way.id} className="relative">
+                {/* Only the active way has a rule, so the one line on the list
+                    is the timer: no idle hairlines that read as more bars.
+                    While the tour runs it fills over the way's dwell and its
+                    end hands over to the next way; once the tour is over it is
+                    simply solid. */}
                 {isActive &&
                   (tour ? (
                     <span
                       key={`tour-${index}`}
                       aria-hidden
-                      className="absolute inset-x-0 -top-px h-px bg-foreground animate-dwell"
+                      className="absolute inset-x-0 top-0 h-px bg-foreground animate-dwell"
                       style={
                         {
-                          "--dwell": DWELL,
+                          "--dwell": dwellFor(way),
                           animationPlayState:
                             inView && !held ? "running" : "paused",
                         } as CSSProperties
@@ -164,7 +240,7 @@ export function MovesLikeText() {
                   ) : (
                     <span
                       aria-hidden
-                      className="absolute inset-x-0 -top-px h-px bg-foreground"
+                      className="absolute inset-x-0 top-0 h-px bg-foreground"
                     />
                   ))}
 
@@ -205,7 +281,12 @@ export function MovesLikeText() {
               past a phone's viewport and widen the page. */}
           <Haze className="inset-0" />
           {ways.map((way, index) => (
-            <WayMedia key={way.id} way={way} active={index === active} />
+            <WayMedia
+              key={way.id}
+              way={way}
+              active={index === active}
+              load={near}
+            />
           ))}
         </div>
       </m.div>

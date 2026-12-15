@@ -1,7 +1,10 @@
 import { cubicBezier } from "framer-motion";
 
 export const easeInOutCubic = cubicBezier(0.645, 0.045, 0.355, 1);
-export const easeOutCubic = cubicBezier(0, 0, 0.58, 1);
+// The real ease-out cubic. This used to be (0, 0, 0.58, 1), which is CSS's
+// weak built-in `ease-out` under another name: it starts too slowly for an
+// entrance, the moment the eye is on it.
+export const easeOutCubic = cubicBezier(0.215, 0.61, 0.355, 1);
 export const easeOutQuart = cubicBezier(0.25, 1, 0.5, 1);
 
 // Duration presets for the shared "blur reveal" entrance recipe

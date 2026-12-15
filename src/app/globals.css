@@ -1,6 +1,16 @@
 @import "tailwindcss";
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+/* Hover only where there is a real, precise pointer. Tailwind's default checks
+   (hover: hover) alone, which some touch devices claim; a tap there leaves
+   the hover state stuck on. */
+@custom-variant hover {
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      @slot;
+    }
+  }
+}
 
 @keyframes cashu-loading {
   0%, 100% {
@@ -32,6 +42,48 @@
 @utility animate-dwell {
   animation: dwell var(--dwell, 6s) linear forwards;
   transform-origin: left center;
+}
+
+/* Theme switch (theme-toggle.tsx): the whole page cross-fades between light
+   and dark instead of jumping, short and with a strong ease-out. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 280ms;
+  animation-timing-function: cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+/* Frosted glass gives way when it gets in the way of reading. With reduced
+   transparency, every glass surface (nav pill, buttons, badges) turns into a
+   solid sky panel; with more contrast, its hairline becomes a real border. */
+@media (prefers-reduced-transparency: reduce) {
+  [class*="backdrop-blur"] {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    background-color: var(--background) !important;
+  }
+}
+
+@media (prefers-contrast: more) {
+  /* html-qualified so it outranks the theme blocks further down. */
+  html:root,
+  html[data-theme="dark"] {
+    --glass-border: color-mix(in oklab, var(--foreground) 45%, transparent);
+    --glass-border-strong: var(--foreground);
+  }
+}
+
+/* The custody web (custody-comparison.tsx): "Alice" swells once when the
+   last line reaches her. Plays once per loop. */
+@keyframes nudge {
+  50% {
+    transform: scale(1.04);
+  }
+}
+
+@utility animate-nudge {
+  animation: nudge 300ms ease-in-out;
+  transform-box: fill-box;
+  transform-origin: center;
 }
 
 /* Keep server-rendered reveal content readable even before the deferred
@@ -66,6 +118,30 @@
   line-height: 0.85;
   letter-spacing: -0.05em;
   text-wrap: balance;
+}
+
+/* Azeret Mono's stand-in while it loads (layout.tsx). Every monospace face
+   has one advance width for every glyph, so scaling the local mono to
+   Azeret's (0.65em, against Menlo's 0.602em) keeps each label exactly as wide
+   as it will be; the ascent and descent match Azeret's at that size. */
+@font-face {
+  font-family: "Azeret Mono Fallback";
+  src: local("Menlo"), local("DejaVu Sans Mono"), local("Courier New");
+  size-adjust: 107.97%;
+  ascent-override: 86.78%;
+  descent-override: 21.3%;
+  line-gap-override: 0%;
+}
+
+/* A single display word wider than a narrow phone at large text sizes
+   breaks instead of pushing the page sideways. Invisible at normal sizes.
+   (Inside an @utility this declaration was dropped from the build.) */
+@layer components {
+  .type-display-1,
+  .type-display-2,
+  .type-display-3 {
+    overflow-wrap: anywhere;
+  }
 }
 
 @utility type-display-1 {
@@ -283,10 +359,37 @@
 html {
   /* overscroll/rubber-band areas match the page top */
   background: var(--sky-top);
+  /* No grey flash on tap: every control has its own press state instead. */
+  -webkit-tap-highlight-color: transparent;
+  /* No font inflation when a phone turns to landscape. */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/* Controls fire on tap at once (no double-tap-zoom wait), and a long press on
+   one doesn't select its label. Content text stays selectable. */
+a,
+button,
+summary,
+[role="button"],
+[role="tab"] {
+  touch-action: manipulation;
+}
+
+button,
+summary,
+[role="button"],
+[role="tab"] {
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 body {
   position: relative;
+  /* In landscape on a notched phone (viewport-fit=cover), keep content out
+     from under the notch and the home indicator. Zero everywhere else. */
+  padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
   /* The sky: one near-flat gradient across the whole document, deeper at the
      top (zenith) and palest behind the dense FAQ/footer (horizon). */
   background: linear-gradient(180deg, var(--sky-top), var(--sky-bottom));
@@ -391,14 +494,20 @@ p {
     block-size: 0;
     overflow: hidden;
     opacity: 0;
+    /* Closing: the user is done reading, so it gets out of the way faster
+       than it opened. */
     transition:
-      block-size 320ms cubic-bezier(0.25, 1, 0.5, 1),
-      opacity 240ms cubic-bezier(0.25, 1, 0.5, 1),
-      content-visibility 320ms allow-discrete;
+      block-size 220ms cubic-bezier(0.25, 1, 0.5, 1),
+      opacity 160ms cubic-bezier(0.25, 1, 0.5, 1),
+      content-visibility 220ms allow-discrete;
   }
 
   details.accordion-item[open]::details-content {
     block-size: auto;
     opacity: 1;
+    transition:
+      block-size 320ms cubic-bezier(0.25, 1, 0.5, 1),
+      opacity 240ms cubic-bezier(0.25, 1, 0.5, 1),
+      content-visibility 320ms allow-discrete;
   }
 }

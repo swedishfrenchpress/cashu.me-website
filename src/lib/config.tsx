@@ -18,7 +18,9 @@ export type Feature = {
 
 // One way ecash moves, with the screen that shows it. `media` picks how
 // moves-like-text.tsx frames that screen: a whole phone screen, or a bottom
-// sheet shown at its own size.
+// sheet shown at its own size. A way with `video` plays that clip instead of
+// the still, and the tour holds on it for the clip's `seconds`; the still is
+// its poster.
 export type Way = {
   id: string;
   title: string;
@@ -29,6 +31,7 @@ export type Way = {
   imageWidth: number;
   imageHeight: number;
   imageAlt: string;
+  video?: { src: string; srcDark: string; seconds: number };
 };
 
 const links = {
@@ -66,11 +69,11 @@ export const siteConfig = {
   // The section straight after the hero: what "not in an account" means.
   // `title` is the same two-tone device as the hero's closing line, the
   // statement and then its counterpart. The second sentence of `description`
-  // makes the same claim the privacy FAQ does, in the same words, on purpose.
+  // makes the same claim the privacy FAQ opens with, on purpose.
   noAccount: {
-    title: ["Account wallets see everything.", "A mint signs blind."],
+    title: ["Custodians see everything.", "A mint signs blind."],
     description:
-      "Every send, every receive, every contact, tied to a single account in someone else's database. A mint signs your ecash blind, without seeing what it's signing, so it can't link your withdrawal to your later spend.",
+      "A custodian logs every payment against your name. A mint signs your ecash blind, so it can't connect what you withdraw to what you spend.",
   },
   keywords: [
     "Cashu",
@@ -84,28 +87,26 @@ export const siteConfig = {
   links,
   // The section that says the uncomfortable part out loud, after the ways
   // ecash moves. `title` is the two-tone device: the catch, then the exit.
-  // `statement` is one paragraph that lights up as it is read; every sentence
-  // in it is a re-cut of copy the page already carried (the old "bearer ecash"
-  // paragraph and two FAQ answers), so it makes no new claim.
+  // `statement` is one short paragraph that lights up as it is read. It makes
+  // no claim the page didn't already make: what you hold, how you leave, and
+  // what you lose if a mint goes away.
   honestPart: {
     title: ["The mint holds the bitcoin.", "You can leave any time."],
     statement: [
-      "That part is custodial, the same as any custodian.",
-      "What you hold is bearer ecash: it redeems to any Lightning address, any time, no permission needed.",
-      "You can swap to another mint, or send it peer-to-peer.",
-      "If a mint disappears, you lose the ecash minted there. The protocol does not solve this.",
-      "So choose mints with known operators, hold small amounts per mint, and redeem regularly to a Lightning wallet you control.",
+      "You hold ecash, a claim on that bitcoin, and you can cash it out to any Lightning wallet whenever you want. Nobody has to approve it.",
+      "If a mint shuts down, its ecash goes with it.",
+      "So carry what you'd carry in a wallet, not what you'd keep in a bank.",
     ],
   },
   // Backup, the one text-and-media feature section left on the page.
   backup: {
     title: ["Lose the phone.", "Keep the cash."],
     description:
-      "Twelve words back up your whole wallet, the same way Bitcoin does. Restore on any device, any time.",
-    videoSrc: "/videos/restore-light.mp4",
-    videoSrcDark: "/videos/restore-dark.mp4",
-    posterSrc: "/images/restore-light-poster.jpg",
-    posterSrcDark: "/images/restore-dark-poster.jpg",
+      "Twelve words back up your whole wallet. Restore it on any device.",
+    videoSrc: "/videos/restore-light-v2.mp4",
+    videoSrcDark: "/videos/restore-dark-v2.mp4",
+    posterSrc: "/images/restore-light-poster-v2.jpg",
+    posterSrcDark: "/images/restore-dark-poster-v2.jpg",
   } as Feature,
   // The closing section: the install paths again, and what makes starting
   // cheap. Each `proof` is a sentence that links to where it can be checked.
@@ -119,7 +120,7 @@ export const siteConfig = {
   tapToPay: {
     title: "Tap to pay.",
     description:
-      "Hold your phone near the receiver. The ecash token transfers over NFC in seconds. No card network, no settlement window.",
+      "Hold your phone to theirs. The ecash moves over NFC in seconds, with no card network in between.",
     videoSrc: "/videos/tap-to-pay.mp4",
   },
   // The section after tap to pay: the other ways ecash moves. `title` is the
@@ -133,27 +134,32 @@ export const siteConfig = {
         id: "message",
         title: "iMessage, SMS, Bluetooth, your group chat.",
         content:
-          "Anywhere you can paste a string (a chat, an SMS, a Bluetooth share), you can send money. No app to install on their end.",
+          "If you can paste text there, you can send money there.",
         media: "screen",
-        imageSrc: "/images/screen-imessage-light.png",
-        imageSrcDark: "/images/screen-imessage-dark.png",
-        imageWidth: 585,
-        imageHeight: 1266,
+        imageSrc: "/images/screen-imessage-light-v2.png",
+        imageSrcDark: "/images/screen-imessage-dark-v2.png",
+        imageWidth: 603,
+        imageHeight: 1311,
         imageAlt:
-          "iMessage thread: a long Cashu token pasted in reply to 'dinner last night was $38 each'",
+          "iMessage thread: 'My share of dinner', then a Cashu token sent as a blue bubble, Delivered",
       },
       {
         id: "address",
-        title: "Bitcoin address, BOLT12, Lightning address.",
+        title: "Lightning, or a Bitcoin address.",
         content:
-          "Hand out a Bitcoin address, a BOLT12 offer, or a Lightning address. Sats arrive while you're offline.",
-        media: "sheet",
-        imageSrc: "/images/screen-lightning-address-light.png",
-        imageSrcDark: "/images/screen-lightning-address-dark.png",
-        imageWidth: 585,
-        imageHeight: 686,
+          "Request an exact amount, or hand out a Lightning address and get paid while you're offline.",
+        media: "screen",
+        imageSrc: "/images/receive-bitcoin-light-poster.jpg",
+        imageSrcDark: "/images/receive-bitcoin-dark-poster.jpg",
+        imageWidth: 720,
+        imageHeight: 1566,
         imageAlt:
-          "Bottom sheet showing a Lightning Address QR code with Copy and Share actions",
+          "Receiving Bitcoin: 2,100 sats typed in, a Lightning invoice, then Payment Received",
+        video: {
+          src: "/videos/receive-bitcoin-light.mp4",
+          srcDark: "/videos/receive-bitcoin-dark.mp4",
+          seconds: 8,
+        },
       },
     ] as Way[],
   },
@@ -161,7 +167,7 @@ export const siteConfig = {
     {
       question: "How private is this?",
       answer:
-        "The mint signs your ecash blind, without seeing what it's signing, so it can't link your withdrawal to your later spend. Peer-to-peer sends, over iMessage, NFC, or any chat, never touch the mint, leaving no transaction graph to trace. Minting or melting to Lightning does reveal amount and timing.",
+        "The mint signs your ecash blind, so it can't link a withdrawal to a later spend. Ecash you send straight to someone never touches the mint. Moving money in or out over Lightning does show the mint the amount and the time.",
     },
     // Two questions used to sit here: what happens if a mint disappears, and
     // how this differs from a custodial wallet. Both are answered in the page
@@ -170,7 +176,7 @@ export const siteConfig = {
     {
       question: "Can I back it up?",
       answer:
-        "Three ways. cashu.me derives ecash from a 12-word BIP39 seed, the same kind Bitcoin wallets use. Mint URLs and settings export as an encrypted file. Either restores on any device. There's also an experimental iCloud backup that syncs an encrypted copy automatically; it's new and unproven, so don't rely on it alone yet. Ecash is a bearer instrument: possession of the backup means possession of the funds. Store accordingly.",
+        "Yes. Your wallet comes from a 12-word seed, like a Bitcoin wallet, and restores on any device. Your mints and settings export as an encrypted file. There's also an iCloud backup, but it's new, so don't rely on it alone. Whoever has your backup has your money: store it safely.",
     },
   ] as { question: string; answer: ReactNode }[],
   footer: {

@@ -7,7 +7,7 @@ import type { CSSProperties } from "react";
 /**
  * One oversized row of ecash as what it literally is, a long string of text,
  * travelling sideways as something scrolls. The page's recurring motif: three
- * of them pass behind the hand in the hero, and two frame the closing section.
+ * of them pass behind the hand in the hero.
  *
  * The text is decoration shaped like a real V4 token (the cashuB prefix, then
  * base64url); it is not a spendable one, the body is made up.
@@ -73,10 +73,10 @@ export function TokenRow({
       style={{ maskImage: EDGE_FADE, WebkitMaskImage: EDGE_FADE, ...style }}
     >
       <m.p
-        className="absolute left-0 top-[calc(var(--row-size)*0.2)] whitespace-nowrap font-mono text-[length:var(--row-size)] leading-none text-foreground/[0.11] will-change-transform"
+        className="absolute left-0 top-[calc(var(--row-size)*0.2)] whitespace-nowrap font-mono text-[length:var(--row-size)] leading-none text-foreground/[0.05] will-change-transform"
         style={{ x }}
       >
-        {lead && <span className="text-primary/75">{TOKEN_PREFIX}</span>}
+        {lead && <span className="text-primary/30">{TOKEN_PREFIX}</span>}
         {text}
       </m.p>
     </div>

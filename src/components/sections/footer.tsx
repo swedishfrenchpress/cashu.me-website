@@ -1,4 +1,3 @@
-import { FooterWordmark } from "@/components/footer-wordmark";
 import { CloudField } from "@/components/sky/cloud-field";
 import { GooglePlayLink } from "@/components/ui/google-play-link";
 import { SECTION_CLOUDS } from "@/lib/clouds";
@@ -45,19 +44,18 @@ export function Footer() {
           ))}
         </div>
 
-        {/* The brand sign-off */}
-        <div className="flex flex-col gap-2 py-12 md:py-20">
+        {/* The sign-off: one line, no giant wordmark. */}
+        <div className="py-12 md:py-16">
           <p className="type-subhead text-muted-foreground">
             {siteConfig.footer.tagline}
           </p>
-          <FooterWordmark text={siteConfig.name} />
         </div>
 
         {/* Bottom row — copyright */}
         <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-end">
           <div className="type-label text-muted-foreground sm:text-right">
             <span>
-              {siteConfig.footer.copyright} · {siteConfig.footer.attribution}
+              {siteConfig.footer.copyright}. {siteConfig.footer.attribution}
             </span>
           </div>
         </div>

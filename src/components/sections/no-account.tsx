@@ -17,8 +17,8 @@ import { m } from "framer-motion";
 /**
  * The section straight after the hero. The hero closes on "not in an
  * account"; this is what that means. A centred statement, one paragraph, and
- * the mint-versus-custodian diagram, which used to be a card in a grid and is
- * the page's argument, so it gets the width of the page instead.
+ * the account-wallet-versus-mint day of payments, which is the page's
+ * argument, so it gets the width of the page.
  *
  * Centred on purpose: it continues the hero's centred closing line, and the
  * section after it is a left-text, right-media pair, so the two never read as
@@ -56,14 +56,8 @@ export function NoAccount() {
           {description}
         </m.p>
 
-        {/* The diagram runs its own loop once it is in view; this only brings
-            it in. No filter here: it holds frosted-glass chips, and a blur
-            over backdrop blurs is the costly way to fade something.
-
-            It was drawn at card size (640px, fixed pixel parts). Under a
-            Display 2 statement that reads small on a wide screen, so from lg
-            up the whole thing is zoomed, which scales its layout and its
-            motion together; a browser without `zoom` just shows it at 1x. */}
+        {/* The day of payments runs its own loop once it is in view; this
+            only brings it in. */}
         <m.div
           initial={reduceMotion ? false : { opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -77,7 +71,7 @@ export function NoAccount() {
                   delay: REVEAL_STAGGER * 2,
                 }
           }
-          className="motion-reveal mt-14 flex w-full justify-center text-left sm:mt-20 lg:[zoom:1.2]"
+          className="motion-reveal mt-14 flex w-full justify-center text-left sm:mt-20"
         >
           <CustodyComparison />
         </m.div>

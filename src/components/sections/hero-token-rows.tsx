@@ -11,7 +11,7 @@ import { m, useTransform, type MotionValue } from "framer-motion";
  * The group never reaches opacity 0. At exactly 0 the browser skips
  * rasterising it, then has to draw all three rows for the first time
  * mid-scroll, which measured as a 30ms stall on every pass. At 0.01 the text
- * (itself 11% ink) is far below one step of an 8-bit channel, so it is still
+ * (itself 5% ink) is far below one step of an 8-bit channel, so it is still
  * invisible, but its layers are ready during page load instead.
  */
 

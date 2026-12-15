@@ -100,7 +100,7 @@ function SectionHeader({
           {headerSlot ? (
             headerSlot
           ) : (
-            <div className="grid grid-cols-12 gap-x-6 gap-y-6 lg:gap-x-10">
+            <div className="grid grid-cols-12 gap-y-6 lg:gap-x-10">
               {subtitle && (
                 <div className="col-span-12 lg:col-span-9 lg:col-start-1">
                   {renderSubtitle()}

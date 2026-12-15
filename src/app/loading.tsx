@@ -5,7 +5,7 @@ export default function Loading() {
         aria-label="Loading"
         className="font-mono text-2xl tracking-[0.2em] text-muted-foreground animate-cashu-loading"
       >
-        […]
+        …
       </span>
     </main>
   );

@@ -2,371 +2,324 @@
 
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 
-import { easeInOutCubic, easeOutCubic } from "@/lib/animation";
 import { cn } from "@/lib/utils";
-import { m, useInView, type Variants } from "framer-motion";
-import { Eye, Landmark } from "lucide-react";
-import Image from "next/image";
-import { useRef } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 
-const CUSTODIAL_FIELDS = [
-  "ID 0x42a8…",
-  "TO @alice",
-  "$50.00",
-  "10:42:31",
+/**
+ * Custodian against Cashu, as one day of payments. Both sides get the
+ * same four payments at the same moment. The custodian logs who and how
+ * much under Alice's login, and what it learns piles up: a web of everyone Alice
+ * pays, every line running back to "Alice". The mint logs a time and "Valid";
+ * its tokens stay loose dots that nothing joins.
+ *
+ * The mint's side keeps the time: a mint does see when a token is checked.
+ * It does not see who sent it, or that four tokens came from one person.
+ *
+ * One payment's beat, in order: the row lands (0ms), its line draws out to
+ * the person (0 to 400ms; an incoming payment draws from them in to "Alice"),
+ * the person appears at the line's end (320ms), and the fact learned lands
+ * (400ms). After the fourth, "Alice" swells once. The loop ends by fading the
+ * whole picture out and starting again from empty, never by playing back.
+ *
+ * Under reduced motion it never loops: the finished day, all at once.
+ */
+
+const DAY = [
+  { time: "08:14", who: "Corner Café", dir: "out", sats: "4,200" },
+  { time: "10:42", who: "@maya", dir: "out", sats: "50,000" },
+  { time: "13:05", who: "@bob", dir: "in", sats: "18,400" },
+  { time: "19:31", who: "@dan", dir: "out", sats: "12,000" },
+] as const;
+
+// What the custodian knows after each payment.
+const KNOWS = [
+  [
+    { text: "It's alice@mail.com" },
+    { text: "Coffee at Corner Café, around 8" },
+  ],
+  [{ text: "Pays @maya" }],
+  [{ text: "Gets paid by @bob" }],
+  [
+    { text: "Pays @dan" },
+    { text: "Spent 66,200 sats today" },
+  ],
 ];
 
-const LOOP_DURATION = 4.0;
-const REPEAT_DELAY = 0.6;
+// Steps: 0 empty, 1 to 4 a payment each, then the full day held, a fade
+// out (5), and an invisible reset (6) before the loop starts over.
+const DELAYS = [0.7, 1.3, 1.3, 1.3, 3.6, 0.25, 0.05];
+const FADING = 5;
+const RESET = 6;
 
-const BEAT = {
-  enter: 0.05,
-  boxLeft: 0.25,
-  boxCenter: 0.32,
-  scanDone: 0.62,
-  exit: 0.72,
-  exitDone: 0.85,
-  fadeOut: 0.95,
-} as const;
+function useDay() {
+  const ref = useRef<HTMLElement>(null);
+  const reduceMotion = useReducedMotion();
+  const [step, setStep] = useState(0);
+  const [visible, setVisible] = useState(false);
 
-const CHIP_TRAVEL_PX = -160;
-const PACKET_ORIGIN = "-50%";
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting), {
+      threshold: 0.4,
+    });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
-interface LaneProps {
-  active: boolean;
-  reduceMotion: boolean;
-  checkpoint: string;
-  packetDelay: number;
-  variant: "mint" | "bank";
-  children: React.ReactNode;
+  useEffect(() => {
+    if (reduceMotion || !visible) return;
+    const t = setTimeout(
+      () => setStep((s) => (s + 1) % DELAYS.length),
+      DELAYS[step] * 1000,
+    );
+    return () => clearTimeout(t);
+  }, [step, visible, reduceMotion]);
+
+  // How many payments have landed.
+  const landed = reduceMotion ? 4 : step === RESET ? 0 : Math.min(step, 4);
+  return { ref, step: reduceMotion ? 4 : step, landed };
 }
 
-function Lane({
-  active,
-  reduceMotion,
-  checkpoint,
-  packetDelay,
-  variant,
-  children,
-}: LaneProps) {
-  return (
-    <div className="grid grid-cols-[auto_1fr_auto] items-center gap-4 sm:gap-6">
-      {/* Left identifier */}
-      {variant === "mint" ? (
-        <div className="size-9 overflow-hidden">
-          <Image
-            src="/images/cashu-logo-108.png"
-            alt="Cashu"
-            width={64}
-            height={64}
-            unoptimized
-            className="size-full select-none rounded-none object-cover [image-rendering:pixelated]"
-            draggable={false}
-          />
-        </div>
-      ) : (
-        <div className="flex size-9 items-center justify-center border border-foreground/20 bg-foreground/[0.04]">
-          <Landmark className="size-5 text-foreground/70" strokeWidth={1.75} />
-        </div>
-      )}
+const OUT =
+  "transition-[opacity,translate] duration-[260ms] ease-out-quart motion-reduce:transition-none";
 
-      {/* Rail + checkpoint + packet */}
-      <div
-        className="relative flex h-9 items-center [--box-center:43%] sm:[--box-center:41%]"
-      >
-        {/* The rail */}
-        <div className="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-foreground/15" />
-
-        {/* Checkpoint band (vertically centered, ~38% across) */}
-        <div className="absolute left-[34%] top-0 flex h-full w-[18%] items-center justify-center rounded-lg border border-glass-border bg-background/55 shadow-[var(--glass-shadow)] backdrop-blur-lg sm:w-[14%]">
-          <span className="absolute -top-5 type-label text-muted-foreground">
-            {checkpoint}
-          </span>
-        </div>
-
-        {/* The packet (dot): emerges from the identifier tile, settles into the
-            box, then departs. Mint vanishes the dot during the hold (mint can't
-            see the data) and re-emits after; bank stays bright throughout
-            (custodian sees everything). */}
-        <m.div
-          aria-hidden
-          className="absolute top-1/2 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--scan)]"
-          initial={{ left: PACKET_ORIGIN, opacity: 0 }}
-          animate={
-            active
-              ? reduceMotion
-                ? { left: "100%", opacity: 1 }
-                : {
-                    left: [
-                      PACKET_ORIGIN,
-                      "0%",
-                      "var(--box-center)",
-                      "var(--box-center)",
-                      "100%",
-                      "100%",
-                    ],
-                    opacity:
-                      variant === "mint"
-                        ? [0, 1, 0, 0, 1, 0]
-                        : [0, 1, 1, 1, 1, 0],
-                  }
-              : { left: PACKET_ORIGIN, opacity: 0 }
-          }
-          transition={
-            reduceMotion
-              ? { duration: 0 }
-              : {
-                  duration: LOOP_DURATION,
-                  delay: packetDelay,
-                  repeat: Infinity,
-                  repeatDelay: REPEAT_DELAY,
-                  ease: [
-                    easeOutCubic,
-                    easeOutCubic,
-                    "linear",
-                    easeOutCubic,
-                    "linear",
-                  ],
-                  times: [
-                    0,
-                    BEAT.enter,
-                    BEAT.boxCenter,
-                    BEAT.exit,
-                    BEAT.exitDone,
-                    1,
-                  ],
-                }
-          }
-        />
-
-        {/* Laser scan line — clipped to the checkpoint band, sweeps top→bottom
-            during the packet's hold beat. */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute left-[34%] top-0 h-full w-[18%] overflow-hidden sm:w-[14%]"
-        >
-          <m.div
-            className="absolute inset-x-0 h-px bg-[var(--scan)] shadow-[0_0_6px_var(--scan)]"
-            initial={{ top: "0%", opacity: 0 }}
-            animate={
-              active && !reduceMotion
-                ? {
-                    top: ["0%", "0%", "100%", "100%"],
-                    opacity: [0, 1, 1, 0],
-                  }
-                : { opacity: 0 }
-            }
-            transition={
-              reduceMotion
-                ? { duration: 0 }
-                : {
-                    duration: LOOP_DURATION,
-                    delay: packetDelay,
-                    repeat: Infinity,
-                    repeatDelay: REPEAT_DELAY,
-                    ease: easeInOutCubic,
-                    times: [0, BEAT.boxCenter, BEAT.scanDone, BEAT.exit],
-                  }
-            }
-          />
-        </div>
-
-        {/* Bank variant: eye fades in under the box as the packet enters,
-            holds during the scan, fades out as the packet exits. */}
-        {variant === "bank" && (
-          <m.div
-            aria-hidden
-            className="absolute top-full mt-2 left-[34%] flex w-[18%] items-center justify-center sm:w-[14%]"
-            initial={{ opacity: 0, y: 4 }}
-            animate={
-              active
-                ? reduceMotion
-                  ? { opacity: 1, y: 0 }
-                  : {
-                      opacity: [0, 0, 1, 1, 0, 0],
-                      y: [4, 4, 0, 0, 0, 4],
-                    }
-                : { opacity: 0, y: 4 }
-            }
-            transition={
-              reduceMotion
-                ? { duration: 0 }
-                : {
-                    duration: LOOP_DURATION,
-                    delay: packetDelay,
-                    repeat: Infinity,
-                    repeatDelay: REPEAT_DELAY,
-                    ease: easeInOutCubic,
-                    times: [
-                      0,
-                      BEAT.boxLeft,
-                      BEAT.boxCenter,
-                      BEAT.scanDone,
-                      BEAT.exit,
-                      1,
-                    ],
-                  }
-            }
-          >
-            <Eye className="size-4 text-foreground" />
-          </m.div>
-        )}
-      </div>
-
-      {/* Output zone */}
-      <div className="w-[132px] sm:w-auto sm:min-w-[200px]">{children}</div>
-    </div>
-  );
-}
-
-interface ExtractingChipProps {
-  active: boolean;
-  reduceMotion: boolean;
-  packetDelay: number;
-  tIn: number;
-  className?: string;
-  children: React.ReactNode;
-}
-
-function ExtractingChip({
-  active,
-  reduceMotion,
-  packetDelay,
-  tIn,
+function In({
+  shown,
+  delay = 0,
   className,
   children,
-}: ExtractingChipProps) {
+}: {
+  shown: boolean;
+  delay?: number;
+  className?: string;
+  children: React.ReactNode;
+}) {
   return (
-    <m.span
-      className={className}
-      initial={{ opacity: 0, x: CHIP_TRAVEL_PX }}
-      animate={
-        active
-          ? reduceMotion
-            ? { opacity: 1, x: 0 }
-            : {
-                opacity: [0, 0, 1, 1, 0],
-                x: [CHIP_TRAVEL_PX, CHIP_TRAVEL_PX, 0, 0, 0],
-              }
-          : { opacity: 0, x: CHIP_TRAVEL_PX }
-      }
-      transition={
-        reduceMotion
-          ? { duration: 0 }
-          : {
-              duration: LOOP_DURATION,
-              delay: packetDelay,
-              repeat: Infinity,
-              repeatDelay: REPEAT_DELAY,
-              ease: easeOutCubic,
-              times: [
-                0,
-                Math.max(0, tIn - 0.02),
-                tIn,
-                BEAT.fadeOut,
-                Math.min(1, BEAT.fadeOut + 0.04),
-              ],
-            }
-      }
+    <div
+      className={cn(OUT, shown ? "translate-y-0 opacity-100" : "translate-y-1.5 opacity-0", className)}
+      style={{ transitionDelay: shown ? `${delay}ms` : "0ms" }}
     >
       {children}
-    </m.span>
+    </div>
   );
 }
 
-const captionVariants: Variants = {
-  hidden: { opacity: 0, y: 6 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.5, ease: easeOutCubic, delay: 0.4 },
-  },
-};
-
-export function CustodyComparison() {
-  const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { margin: "-15%" });
-  const reduceMotion = useReducedMotion();
-
-  const packetDelay = 0.6;
-
-  // Bank chips emerge as the scan line crosses their notional row.
-  const scanWindow = BEAT.scanDone - BEAT.boxCenter;
-  const chipStep = scanWindow / CUSTODIAL_FIELDS.length;
-
+function Fact({
+  shown,
+  delay,
+  muted,
+  children,
+}: {
+  shown: boolean;
+  delay?: number;
+  muted?: boolean;
+  children: React.ReactNode;
+}) {
   return (
-    <div
-      ref={ref}
-      className="w-full max-w-[640px] pt-2 pb-8 sm:pt-4 sm:pb-10"
-      aria-label="Comparison: a custodial wallet sees every detail of your transactions. A Cashu mint only verifies the ecash is valid, nothing else."
+    <In shown={shown} delay={delay}>
+      <p className={cn("text-sm", muted ? "text-muted-foreground" : "text-foreground/80")}>
+        {children}
+      </p>
+    </In>
+  );
+}
+
+/** A redaction bar: the room the text would take, in ink at low alpha. */
+function Bar({ w }: { w: string }) {
+  return (
+    <span
+      className="inline-block h-[0.5em] rounded-full bg-foreground/10"
+      style={{ width: w, maxWidth: "100%" }}
+    />
+  );
+}
+
+const NODES = [
+  { x: 52, y: 40, label: "Corner Café" },
+  { x: 232, y: 34, label: "@maya" },
+  { x: 60, y: 132, label: "@bob" },
+  { x: 228, y: 128, label: "@dan" },
+];
+const CX = 142;
+const CY = 84;
+
+function Web({ landed, mint }: { landed: number; mint?: boolean }) {
+  const draw: CSSProperties = { transitionTimingFunction: "var(--ease-out-quart)" };
+  return (
+    <svg
+      viewBox="0 0 284 168"
+      className="mt-3 w-full max-w-[320px] overflow-visible"
+      aria-hidden
     >
-      <div className="flex flex-col gap-10 sm:gap-14">
-        {/* Ecash lane */}
-        <Lane
-          active={inView}
-          reduceMotion={reduceMotion}
-          checkpoint="MINT"
-          packetDelay={packetDelay}
-          variant="mint"
-        >
-          <div className="flex flex-col items-end gap-2 sm:items-start">
-            <ExtractingChip
-              active={inView}
-              reduceMotion={reduceMotion}
-              packetDelay={packetDelay}
-              tIn={BEAT.scanDone}
+      {!mint &&
+        NODES.map((n, i) => {
+          // An incoming payment draws from the person to "Alice".
+          const inbound = DAY[i].dir === "in";
+          const [a, b] = inbound
+            ? [{ x: n.x, y: n.y }, { x: CX, y: CY }]
+            : [{ x: CX, y: CY }, { x: n.x, y: n.y }];
+          return (
+            <line
+              key={n.label}
+              x1={a.x}
+              y1={a.y}
+              x2={b.x}
+              y2={b.y}
+              pathLength={1}
+              strokeDasharray={1}
+              strokeDashoffset={landed > i ? 0 : 1}
+              strokeWidth={1}
+              className="stroke-foreground/20 transition-[stroke-dashoffset] duration-[400ms] motion-reduce:transition-none"
+              style={draw}
+            />
+          );
+        })}
+      {!mint && (
+        <g>
+          <circle
+            cx={CX}
+            cy={CY}
+            r={17}
+            className={cn(
+              "fill-foreground motion-reduce:animate-none",
+              landed === 4 && "animate-nudge [animation-delay:400ms]",
+            )}
+          />
+          <text
+            x={CX}
+            y={CY + 4}
+            textAnchor="middle"
+            className="fill-background text-[10px] font-medium"
+          >
+            Alice
+          </text>
+        </g>
+      )}
+      {NODES.map((n, i) => {
+        const shown = landed > i;
+        return (
+          <g
+            key={n.label}
+            className={cn(
+              "transition-[opacity,scale] duration-[260ms] ease-out-quart [transform-box:fill-box] [transform-origin:center] motion-reduce:transition-none",
+              shown ? "scale-100 opacity-100" : "scale-90 opacity-0",
+            )}
+            style={{ transitionDelay: shown && !mint ? "320ms" : "0ms" }}
+          >
+            <circle
+              cx={n.x}
+              cy={n.y}
+              r={mint ? 3.5 : 4.5}
+              className={mint ? "fill-foreground/15" : "fill-foreground/50"}
+            />
+            <text
+              x={n.x}
+              y={n.y + (n.y < CY ? -11 : 19)}
+              textAnchor="middle"
               className={cn(
-                "inline-flex items-center rounded-lg border border-[color-mix(in_oklab,var(--scan)_40%,transparent)] bg-[color-mix(in_oklab,var(--scan)_8%,transparent)] px-2 py-1 shadow-[var(--glass-shadow)] backdrop-blur-lg type-label text-[color:var(--scan)]"
+                "text-[10.5px]",
+                mint ? "fill-foreground/40" : "fill-foreground/70",
               )}
             >
-              ✓ VALID
-            </ExtractingChip>
-            <m.span
-              initial="hidden"
-              animate={inView ? "visible" : "hidden"}
-              variants={captionVariants}
-              className="type-label text-right text-muted-foreground sm:text-left"
+              {mint ? "token" : n.label}
+            </text>
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
+function Side({ landed, mint }: { landed: number; mint?: boolean }) {
+  return (
+    <section>
+      <p className="type-subhead">{mint ? "Cashu" : "Custodian"}</p>
+      <p className="mt-1 text-sm text-muted-foreground">
+        {mint ? "No account, no sign-in" : "Signed in as alice@mail.com"}
+      </p>
+
+      <ul className="mt-5 border-b border-foreground/10 tabular-nums">
+        {DAY.map((p, i) => (
+          <li key={p.time} className="border-t border-foreground/10">
+            <In
+              shown={landed > i}
+              className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-baseline gap-3 py-3"
             >
-              Mint sees nothing else.
-            </m.span>
-          </div>
-        </Lane>
+              <span className="text-sm text-muted-foreground">{p.time}</span>
+              {mint ? (
+                <span>
+                  <Bar w={`${4.5 + (i % 3) * 1.25}rem`} />
+                </span>
+              ) : (
+                <span>{p.dir === "in" ? `From ${p.who}` : `To ${p.who}`}</span>
+              )}
+              {mint ? (
+                <span className="text-sm text-muted-foreground">Valid</span>
+              ) : (
+                <span>
+                  {p.dir === "in" ? "+" : ""}
+                  {p.sats} sats
+                </span>
+              )}
+            </In>
+          </li>
+        ))}
+      </ul>
 
-        {/* Hairline divider */}
-        <div className="h-px w-full bg-foreground/10" />
-
-        {/* Custodial lane */}
-        <Lane
-          active={inView}
-          reduceMotion={reduceMotion}
-          checkpoint="CUSTODIAN"
-          packetDelay={packetDelay}
-          variant="bank"
-        >
-          <div className="flex flex-col items-end gap-1.5 sm:items-start">
-            {CUSTODIAL_FIELDS.map((field, i) => (
-              <ExtractingChip
-                key={field}
-                active={inView}
-                reduceMotion={reduceMotion}
-                packetDelay={packetDelay}
-                tIn={BEAT.boxCenter + i * chipStep}
-                className="inline-flex items-center rounded-lg border border-glass-border bg-background/55 px-2 py-1 shadow-[var(--glass-shadow)] backdrop-blur-lg type-label text-foreground/80"
+      <p className="mt-8 text-sm text-muted-foreground">What it knows about you</p>
+      <Web landed={landed} mint={mint} />
+      <div className="mt-2 flex min-h-[9.5rem] flex-col gap-1.5">
+        {mint ? (
+          <>
+            <Fact shown={landed >= 1} muted>
+              {`${Math.max(1, landed)} valid ${landed > 1 ? "tokens" : "token"}`}
+            </Fact>
+            <Fact shown={landed >= 4} delay={400} muted>
+              Not who sent them
+            </Fact>
+            <Fact shown={landed >= 4} delay={460} muted>
+              Not that they&apos;re one person
+            </Fact>
+          </>
+        ) : (
+          KNOWS.flatMap((facts, i) =>
+            facts.map((f, j) => (
+              <Fact
+                key={f.text}
+                shown={landed > i}
+                delay={400 + j * 60}
               >
-                {field}
-              </ExtractingChip>
-            ))}
-            <m.span
-              initial="hidden"
-              animate={inView ? "visible" : "hidden"}
-              variants={captionVariants}
-              className="mt-1 type-label text-right text-foreground/55 sm:text-left"
-            >
-              Custodian sees all of it.
-            </m.span>
-          </div>
-        </Lane>
+                {f.text}
+              </Fact>
+            )),
+          )
+        )}
       </div>
-    </div>
+    </section>
+  );
+}
+
+export function CustodyComparison() {
+  const { ref, step, landed } = useDay();
+  // The end of a loop is one fade of the whole picture; the reset behind it
+  // happens with every transition off, so nothing visibly plays back.
+  const hidden = step === FADING || step === RESET;
+
+  return (
+    <figure
+      ref={ref}
+      aria-label="One day of payments. A custodian logs who Alice paid, who paid Alice and how much, all under Alice's login. A Cashu mint logs only the time and that each token was valid, and can't tell the tokens came from one person."
+      className={cn(
+        "grid w-full max-w-4xl gap-12 text-left transition-opacity duration-200 ease-out motion-reduce:transition-none sm:grid-cols-2",
+        hidden ? "opacity-0" : "opacity-100",
+        step === RESET && "[&_*]:!transition-none",
+      )}
+    >
+      <div aria-hidden className="contents">
+        <Side landed={landed} />
+        <Side landed={landed} mint />
+      </div>
+    </figure>
   );
 }

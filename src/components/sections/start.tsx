@@ -1,10 +1,7 @@
 "use client";
 
-import { useReducedMotion } from "@/lib/use-reduced-motion";
-
 import { Section } from "@/components/section";
 import { Haze } from "@/components/sky/haze";
-import { TokenRow, tokenText } from "@/components/token-row";
 import { AppStoreBadge } from "@/components/ui/app-store-badge";
 import { BrowserBadge } from "@/components/ui/browser-badge";
 import { GooglePlayBadge } from "@/components/ui/google-play-badge";
@@ -15,34 +12,20 @@ import {
 } from "@/lib/animation";
 import { siteConfig } from "@/lib/config";
 import { useBlurReveal } from "@/lib/use-blur-reveal";
-import { m, useMotionValue, useScroll } from "framer-motion";
-import { useRef, type CSSProperties } from "react";
+import { m } from "framer-motion";
 
 /**
  * The closing section: the three ways in again, and why starting costs
- * nothing. The page ends where it began, on the install paths, framed by the
- * same oversized token text the hero opened with, one row above the
- * statement and one below the proof.
+ * nothing. The page ends where it began, on the install paths.
  */
 export function Start() {
-  const reduceMotion = useReducedMotion();
   const reveal = useBlurReveal();
   const { title, proof } = siteConfig.start;
   const [statement, consequence] = title;
 
-  const sectionRef = useRef<HTMLElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ["start end", "end start"],
-  });
-  // Under reduced motion the rows sit still at the middle of their travel.
-  const still = useMotionValue(0.5);
-  const progress = reduceMotion ? still : scrollYProgress;
-
   return (
     <Section
       id="start"
-      ref={sectionRef}
       variant="editorial"
       hideHeader
       className="relative py-[var(--section-y-base)]"
@@ -50,24 +33,8 @@ export function Start() {
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0 overflow-hidden"
-        style={{ "--row-size": "clamp(3.5rem, 9vw, 8rem)" } as CSSProperties}
       >
         <Haze className="left-1/2 top-1/2 size-[min(900px,100%)] -translate-x-1/2 -translate-y-1/2" />
-        <TokenRow
-          progress={progress}
-          text={tokenText(186, 60)}
-          lead
-          from="-30%"
-          to="0%"
-          className="absolute inset-x-0 top-[2%]"
-        />
-        <TokenRow
-          progress={progress}
-          text={tokenText(40, 60)}
-          from="-5%"
-          to="-30%"
-          className="absolute inset-x-0 bottom-[2%]"
-        />
       </div>
 
       <div className="container-page relative px-6 text-center lg:px-10">

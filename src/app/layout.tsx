@@ -16,11 +16,17 @@ const geistSans = Geist({
   display: "swap",
 });
 
+// next/font builds every fallback from Arial, which is proportional; for a
+// monospace face that made the mono labels (badges, buttons) change width by
+// up to 50px when the real font swapped in. The fallback is a metric-matched
+// monospace instead: see "Azeret Mono Fallback" in globals.css.
 const azeretMono = Azeret_Mono({
   subsets: ["latin"],
   weight: ["400", "500"],
   variable: "--font-azeret-mono",
   display: "swap",
+  adjustFontFallback: false,
+  fallback: ["Azeret Mono Fallback", "ui-monospace", "monospace"],
 });
 
 const manrope = Manrope({
@@ -67,6 +73,9 @@ export const viewport: Viewport = {
   ],
   width: "device-width",
   initialScale: 1,
+  // Paint edge to edge on notched phones; the header and the page gutters
+  // pad themselves back in with env(safe-area-inset-*).
+  viewportFit: "cover",
 };
 
 export default function RootLayout({
